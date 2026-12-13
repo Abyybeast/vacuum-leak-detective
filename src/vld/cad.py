@@ -87,6 +87,18 @@ def drawing(geometry: str | Path = DEFAULT_GEOMETRY, out: str | Path = DEFAULT_O
     return json.loads((out / "drawing_report.json").read_text(encoding="utf-8"))
 
 
+def publish_parts(out: str | Path, results: str | Path) -> Path:
+    """Copy out/parts/*.stl to results/cad/parts (the synced folder), so the Mac mini can
+    render without FreeCAD. Returns the destination folder."""
+    import shutil
+
+    dest = Path(results) / "cad" / "parts"
+    dest.mkdir(parents=True, exist_ok=True)
+    for stl in sorted((Path(out) / "parts").glob("*.stl")):
+        shutil.copy2(stl, dest / stl.name)
+    return dest
+
+
 def stl_volume_mm3(path: str | Path) -> float:
     """Enclosed volume of an STL mesh [mm^3]; needs the optional `cad` group (trimesh)."""
     import trimesh

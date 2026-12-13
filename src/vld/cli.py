@@ -174,6 +174,9 @@ def cad_cmd(
                    f"({res['stl_rel_error'] * 100:+.4f} %)")
     typer.echo(f"output          : {res['out']} (chamber.FCStd, chamber.step, chamber.stl, "
                "cavity.stl, parts/)")
+    results = resolve_dir("VLD_RESULTS_DIR")
+    if results:
+        typer.echo(f"synced parts    : {cad.publish_parts(res['out'], results)} (for the Mac)")
 
 
 @app.command("drawing")
@@ -195,6 +198,60 @@ def drawing_cmd(
                    f"{d['expected_mm']:.1f})")
     typer.echo(f"drawing : {Path(out) / 'chamber_drawing.pdf'} and .svg "
                f"(scale {report['scale']}, {report['projection']} projection)")
+
+
+@app.command("render")
+def render_cmd(
+    mode: str = typer.Option("hero", help="hero (3840x2160 still), turntable or exploded"),
+    frames: str = typer.Option(None, help="frame range A-B, e.g. 1-60 (default: all)"),
+    device: str = typer.Option(None, help="OPTIX, CUDA, METAL or CPU (default: "
+                               "VLD_CYCLES_DEVICE)"),
+    camera: str = typer.Option("hero", help="camera preset: hero, top or side"),
+    samples: int = typer.Option(None, help="override the mode's sample count"),
+    percent: int = typer.Option(100, help="resolution percentage (quick tests)"),
+    resolution: str = typer.Option(None, help="override the mode's size, e.g. 2560x1440"),
+    length: int = typer.Option(None, help="animation length in frames (default 120)"),
+    parts: Path = typer.Option(None, help="folder of part STL files (default: cad/out/parts)"),
+    out: Path = typer.Option(None, help="output folder (default: $VLD_RESULTS_DIR/renders/"
+                             "<mode>)"),
+    log_benchmark: bool = typer.Option(False, help="append a row to handoff/machines.md"),
+) -> None:
+    """Render the chamber with Blender Cycles; prints time per frame and total time."""
+    import datetime
+
+    from vld import render
+
+    try:
+        out = out or render.default_out(mode)
+        res = render.run(
+            mode, out, frames=frames, device=device, samples=samples, percent=percent,
+            camera=camera, parts=parts, resolution=resolution, length=length,
+            on_frame=lambda f: typer.echo(f"frame {f.number:4d}: {f.seconds:7.2f} s  {f.path}"),
+        )
+    except render.RenderError as err:
+        typer.echo(f"error: {err}", err=True)
+        raise typer.Exit(1) from err
+    n = len(res.frames)
+    typer.echo(f"device     : {res.device}")
+    typer.echo(f"frames     : {n} at {res.resolution} ({percent} %), {res.samples} samples")
+    typer.echo(f"sec/frame  : {res.sec_per_frame:.2f} s"
+               + (" (first frame excluded: kernel compile)" if n > 1 else ""))
+    typer.echo(f"total      : {res.wall_seconds:.1f} s wall-clock (incl. Blender start-up)")
+    if log_benchmark:
+        handoff = render.handoff_dir()
+        md = handoff / "machines.md" if handoff else None
+        if md is None or not md.is_file():
+            typer.echo(f"warning: machines.md not found ({md}); benchmark not logged", err=True)
+            return
+        first = res.frames[0].number
+        resolution = res.resolution + ("" if percent == 100 else f" @{percent}%")
+        render.append_benchmark(md, [
+            datetime.date.today().isoformat(), "chamber", mode,
+            os.getenv("VLD_MACHINE", platform.node()), res.device.split(" (")[0], resolution,
+            str(res.samples), f"{first}-{res.frames[-1].number}", f"{res.sec_per_frame:.2f}",
+            f"{res.wall_seconds:.0f} s", f"first frame {res.frames[0].seconds:.1f} s; {res.device}",
+        ])
+        typer.echo(f"benchmark  : row appended to {md}")
 
 
 if __name__ == "__main__":
