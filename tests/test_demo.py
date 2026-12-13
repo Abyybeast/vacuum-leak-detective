@@ -55,3 +55,26 @@ def test_demo_presets_get_their_rule_label() -> None:
         "Restricted roughing line": "restriction",
         "Weak turbo pump": "degraded_pump",
     }
+
+
+def test_export_writes_geometry_js(tmp_path) -> None:
+    export_demo.export(tmp_path, LIMITS)
+    text = (tmp_path / "geometry.js").read_text(encoding="utf-8")
+    assert "VLD_GEOMETRY" in text and '"inner_diameter": 400.0' in text
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node.js not installed")
+def test_js_chamber_volume_matches_python() -> None:
+    from dataclasses import replace
+
+    from vld.chamber import ChamberGeometry
+
+    cases = [{}, {"inner_diameter": 300.0}, {"inner_height": 650.0, "pump_port_d": 40.0},
+             {"inner_diameter": 600.0, "pump_port_d": 150.0}]
+    out = subprocess.run(["node", str(ROOT / "demo" / "tests" / "geometry.cjs"),
+                          json.dumps(cases)], capture_output=True, text=True, check=True)
+    for case, js in zip(cases, json.loads(out.stdout), strict=True):
+        g = replace(ChamberGeometry(), **case)
+        assert js["volume"] == pytest.approx(g.inner_volume(), rel=0.005), case
+        assert js["area"] == pytest.approx(g.wall_area(), rel=1e-6), case
+        assert js["pump_line"] == pytest.approx(list(g.pump_line()), rel=1e-9), case

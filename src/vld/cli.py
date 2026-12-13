@@ -49,6 +49,7 @@ def info() -> None:
 def plot_pumpdown_cmd(
     minutes: float = typer.Option(60.0, help="Pump-down duration [min]"),
     unit: str = typer.Option("Torr", help="Pressure unit: Torr or Pa"),
+    geometry: Path = typer.Option(None, help="Chamber geometry JSON (default: ChamberGeometry)"),
 ) -> None:
     """Simulate the default 50 L chamber and save figures/pumpdown_normal.png."""
     import matplotlib
@@ -61,7 +62,10 @@ def plot_pumpdown_cmd(
         raise typer.BadParameter("VLD_RESULTS_DIR is not set (see .env)")
     out = results / "figures" / "pumpdown_normal.png"
     out.parent.mkdir(parents=True, exist_ok=True)
-    res = simulate.pumpdown(simulate.default_system(), t_end=minutes * 60)
+    from vld.chamber import ChamberGeometry
+
+    geom = ChamberGeometry.load(geometry) if geometry else ChamberGeometry()
+    res = simulate.pumpdown(simulate.default_system(geom), t_end=minutes * 60)
     plotting.plot_pumpdown(res, unit=unit).savefig(out)
     typer.echo(f"crossover   : {res.t_cross / 60:.1f} min")
     t3 = res.time_to(1e-3)
@@ -140,6 +144,36 @@ def export_demo_cmd(
     for path in export_demo.export(demo, metrics["rules"]["limits"]):
         typer.echo(f"golden      : {path}")
     typer.echo(f"rule limits : {Path(demo) / 'rules_limits.js'} (from {results})")
+
+
+@app.command("cad")
+def cad_cmd(
+    geometry: Path = typer.Option(
+        None, help="Geometry JSON to build from (default: ChamberGeometry defaults)"),
+    out: Path = typer.Option(None, help="Output folder (default: cad/out)"),
+) -> None:
+    """Build the FreeCAD chamber (FCStd, STEP, STL, part STLs) and check the cavity volume."""
+    from vld import cad
+    from vld.chamber import ChamberGeometry
+
+    geom = ChamberGeometry.load(geometry) if geometry else ChamberGeometry()
+    out = out or cad.DEFAULT_OUT
+    try:
+        res = cad.run(geom, cad.DEFAULT_GEOMETRY, out)
+    except cad.CadError as err:
+        typer.echo(f"error: {err}", err=True)
+        raise typer.Exit(1) from err
+    typer.echo(f"geometry        : {cad.DEFAULT_GEOMETRY}")
+    typer.echo(f"analytic volume : {res['analytic_mm3'] / 1e6:.4f} L")
+    typer.echo(f"FreeCAD shape   : {res['shape_mm3'] / 1e6:.4f} L "
+               f"({res['shape_rel_error'] * 100:+.4f} %)")
+    if res["stl_mm3"] is None:
+        typer.echo("cavity.stl      : not checked (run `uv sync --group cad` for trimesh)")
+    else:
+        typer.echo(f"cavity.stl      : {res['stl_mm3'] / 1e6:.4f} L "
+                   f"({res['stl_rel_error'] * 100:+.4f} %)")
+    typer.echo(f"output          : {res['out']} (chamber.FCStd, chamber.step, chamber.stl, "
+               "cavity.stl, parts/)")
 
 
 if __name__ == "__main__":

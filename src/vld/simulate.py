@@ -11,6 +11,7 @@ import numpy as np
 from scipy.integrate import solve_ivp
 
 from vld import physics
+from vld.chamber import ChamberGeometry
 from vld.units import P_ATM
 
 RTOL = 1e-8
@@ -55,17 +56,18 @@ class System:
     p0: float = P_ATM  # starting pressure [Pa]
 
 
-def default_system() -> System:
-    """A 50 L stainless-steel chamber with a rotary-vane + turbo pump stack.
+def default_system(geometry: ChamberGeometry | None = None) -> System:
+    """A ~50 L stainless-steel chamber with a rotary-vane + turbo pump stack.
 
-    The pump and outgassing numbers are typical catalogue/textbook orders of magnitude, not
-    data for a specific product. TODO (flagged to the user): replace with real datasheet values.
+    Volume, wall area and both pump lines come from `geometry` (chamber.ChamberGeometry, the
+    same dimensions as the CAD model). The pump and outgassing numbers are typical
+    catalogue/textbook orders of magnitude, not data for a specific product.
+    TODO (flagged to the user): replace with real datasheet values.
     """
-    volume = 0.05  # 50 L
-    area = 6 * volume ** (2 / 3)  # wall area of a cube of that volume, ~0.81 m^2
+    g = geometry or ChamberGeometry()
     chamber = physics.Chamber(
-        volume=volume,
-        area=area,
+        volume=g.inner_volume(),
+        area=g.wall_area(),
         # TODO: placeholder. Unbaked stainless steel after 1 h is quoted in the 1e-7..1e-5
         # Pa m/s range (O'Hanlon Ch. 4 tables); 3e-6 is a mid value, not a cited number.
         q1=3e-6,
@@ -74,12 +76,12 @@ def default_system() -> System:
     rough = physics.Pump(
         speed=8.0 / 3600,  # 8 m^3/h two-stage rotary vane (typical size for a 50 L chamber)
         p_ult=1.0,  # TODO: placeholder ultimate pressure of a roughing pump, order 0.1-1 Pa
-        line=physics.Line(d=0.024, length=1.0),  # KF25 hose, 1 m
+        line=physics.Line(*g.rough_line()),  # KF25 hose
     )
     turbo = physics.Pump(
         speed=0.25,  # 250 L/s turbo (nitrogen speed, typical ISO100 size)
         p_ult=1e-7,  # TODO: placeholder turbo ultimate pressure
-        line=physics.Line(d=0.10, length=0.20),  # ISO100 port + gate valve, 20 cm
+        line=physics.Line(*g.pump_line()),  # DN100 port + gate valve + spool
     )
     return System(chamber=chamber, rough=rough, turbo=turbo)
 

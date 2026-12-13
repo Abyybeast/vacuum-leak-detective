@@ -23,3 +23,6 @@ Thumbs.db
 
 # Local Plotly fallback for offline use (the page loads Plotly from the CDN first)
 demo/vendor/
+
+# Generated CAD output (rebuild with `uv run vld cad`)
+cad/out/
