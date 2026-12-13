@@ -1,0 +1,20 @@
+// Put this file at the root of the Syncthing "handoff" folder (D:\handoff\.stignore).
+// It is NOT synced itself; scripts/setup_windows.ps1 and setup_mac.sh install it.
+
+// Never sync environments, caches or secrets
+(?d)**/.venv
+(?d)**/node_modules
+(?d)**/__pycache__
+(?d)**/.pytest_cache
+**/.env
+**/.git
+
+// OS junk
+(?d).DS_Store
+(?d)Thumbs.db
+(?d)desktop.ini
+
+// Temporary files
+*.tmp
+*.partial
+~$*

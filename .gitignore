@@ -1,0 +1,22 @@
+# Environments and secrets (each machine has its own)
+.venv/
+.env
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Data and results live in the Syncthing folder, never in git
+data/
+results/
+*.parquet
+*.joblib
+
+# OS
+.DS_Store
+Thumbs.db
