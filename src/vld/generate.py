@@ -164,14 +164,14 @@ def generate(
         "pd_t": [float(x) for x in pd_t],
         "ror_t": [float(x) for x in np.arange(0.0, ROR_DURATION + ROR_DT / 2, ROR_DT)],
     }
-    (out / "manifest.json").write_text(json.dumps(manifest, indent=1))
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
     return manifest
 
 
 def load(data_dir: str | Path) -> tuple[pd.DataFrame, dict]:
     """Read a generated run: (DataFrame sorted by scenario, manifest)."""
     data_dir = Path(data_dir)
-    manifest = json.loads((data_dir / "manifest.json").read_text())
+    manifest = json.loads((data_dir / "manifest.json").read_text(encoding="utf-8"))
     parts = [pq.read_table(data_dir / f).to_pandas() for f in manifest["files"]]
     df = pd.concat(parts, ignore_index=True).sort_values("scenario", ignore_index=True)
     return df, manifest

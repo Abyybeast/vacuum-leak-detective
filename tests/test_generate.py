@@ -22,7 +22,7 @@ def test_generate_writes_chunks_and_manifest(tmp_path) -> None:
     assert sorted(p.name for p in out.glob("*.parquet")) == [
         "part-00000.parquet", "part-00001.parquet", "part-00002.parquet",
     ]
-    on_disk = json.loads((out / "manifest.json").read_text())
+    on_disk = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
     for key in ("seed", "n", "git_commit", "machine", "start", "end", "duration_s", "workers"):
         assert key in on_disk
     assert on_disk == manifest

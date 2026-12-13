@@ -112,3 +112,81 @@ def plot_examples(df, manifest: dict, per_class: int = 3, unit: str = "Torr"):
             ax_ror.set_xlabel("Time after valve closed (s)", fontsize=9)
     fig.tight_layout()
     return fig
+
+
+def _short(label: str) -> str:
+    return label.replace("_", "\n")
+
+
+def plot_confusions(cm_rules, cm_ml, classes, metrics: dict):
+    """Two confusion matrices side by side (rows = true class, counts in cells)."""
+    plt.rcParams["font.family"] = "sans-serif"
+    plt.rcParams["font.sans-serif"] = FONT
+    fig, axes = plt.subplots(1, 2, figsize=(11.0, 5.0), dpi=130, facecolor=FIGURE_BG)
+    for ax, cm, name, key in ((axes[0], cm_rules, "Rule baseline", "rules"),
+                              (axes[1], cm_ml, "Gradient boosting", "ml")):
+        cm = np.asarray(cm)
+        ax.imshow(cm, cmap="Blues", vmin=0, vmax=cm.sum(axis=1).max())
+        for i in range(cm.shape[0]):
+            for j in range(cm.shape[1]):
+                color = "white" if cm[i, j] > 0.55 * cm.sum(axis=1).max() else "#262626"
+                ax.text(j, i, str(cm[i, j]), ha="center", va="center", fontsize=9, color=color)
+        ax.set_xticks(range(len(classes)), [_short(c) for c in classes], fontsize=8)
+        ax.set_yticks(range(len(classes)), [_short(c) for c in classes], fontsize=8)
+        ax.set_xlabel("Predicted class", fontsize=9)
+        ax.set_ylabel("True class", fontsize=9)
+        s = metrics[key]
+        ax.set_title(f"{name}: accuracy {100 * s['accuracy']:.1f} %, macro-F1 {s['macro_f1']:.3f}",
+                     fontsize=10, fontweight="bold")
+        for spine in ax.spines.values():
+            spine.set_color("#262626")
+    fig.tight_layout()
+    return fig
+
+
+def plot_importance(importance):
+    """Horizontal bars of permutation importance (mean drop in macro-F1, with std)."""
+    fig, ax = new_figure(7.0, 4.5)
+    names = [r[0] for r in importance][::-1]
+    means = [r[1] for r in importance][::-1]
+    stds = [r[2] for r in importance][::-1]
+    ax.barh(names, means, xerr=stds, color=COLORS[0], ecolor="#262626", capsize=2)
+    ax.set_xlabel("Drop in macro-F1 when the feature is shuffled", fontsize=9)
+    ax.set_title("Feature importance (validation set)", fontsize=11, fontweight="bold")
+    ax.tick_params(axis="y", labelsize=8)
+    fig.tight_layout()
+    return fig
+
+
+def plot_confusing(rows, manifest: dict, cases: list[dict], unit: str = "Torr"):
+    """Pump-down and normalized RoR curves of the most confusing test cases (2 per row)."""
+    plt.rcParams["font.family"] = "sans-serif"
+    plt.rcParams["font.sans-serif"] = FONT
+    n_rows = max(1, (len(cases) + 1) // 2)
+    fig, axes = plt.subplots(n_rows, 4, figsize=(13.0, 2.1 * n_rows), dpi=110,
+                             facecolor=FIGURE_BG, squeeze=False)
+    pd_t = np.asarray(manifest["pd_t"])
+    ror_t = np.asarray(manifest["ror_t"])
+    for k in range(n_rows * 2):
+        ax_pd, ax_ror = axes[k // 2, 2 * (k % 2)], axes[k // 2, 2 * (k % 2) + 1]
+        if k >= len(cases):
+            ax_pd.axis("off")
+            ax_ror.axis("off")
+            continue
+        matlab_axes(ax_pd)
+        matlab_axes(ax_ror)
+        sc, c = rows.iloc[k], cases[k]
+        ax_pd.loglog(pd_t[1:] / 60.0, to_unit(sc["pd_p"][1:], unit), color=COLORS[0],
+                     linewidth=1.0)
+        p = np.asarray(sc["ror_p"], dtype=float)
+        rise = (p - p[0]) / (p[-1] - p[0]) if p[-1] != p[0] else p * 0
+        ax_ror.plot(ror_t, rise, color=COLORS[1], linewidth=1.0)
+        ax_ror.plot(ror_t, ror_t / ror_t[-1], color="#808080", linestyle=":", linewidth=0.8)
+        ax_pd.set_title(f"#{c['scenario']} true {c['true']}", fontsize=8, fontweight="bold")
+        ax_ror.set_title(f"ML {c['ml']} (p={c['p_true']:.2f}), rules {c['rules']}", fontsize=8)
+        ax_pd.tick_params(labelsize=7)
+        ax_ror.tick_params(labelsize=7)
+    fig.suptitle(f"Most confusing test cases: pump-down ({unit} vs min) and normalized RoR "
+                 "(vs s)", fontsize=10, fontweight="bold")
+    fig.tight_layout()
+    return fig

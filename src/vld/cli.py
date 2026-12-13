@@ -110,5 +110,21 @@ def plot_examples_cmd(
     typer.echo(f"saved       : {out}")
 
 
+@app.command()
+def diagnose(
+    data: Path = typer.Option(..., help="Folder written by `vld generate`"),
+    out: Path = typer.Option(..., help="Results folder for report, figures and model"),
+    seed: int = typer.Option(0, help="Seed for the train/validation/test split and model"),
+) -> None:
+    """Rule baseline vs ML classifier: metrics, confusion matrices, report, saved model."""
+    from vld import diagnose as diag
+
+    m = diag.run(data, out, seed=seed)
+    for name, key in (("Rule baseline", "rules"), ("Gradient boosting", "ml")):
+        typer.echo(f"{name:<18}: accuracy {100 * m[key]['accuracy']:.1f} %, "
+                   f"macro-F1 {m[key]['macro_f1']:.3f}")
+    typer.echo(f"report      : {Path(out) / 'report.md'}")
+
+
 if __name__ == "__main__":
     app()
