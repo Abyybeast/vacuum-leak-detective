@@ -126,5 +126,21 @@ def diagnose(
     typer.echo(f"report      : {Path(out) / 'report.md'}")
 
 
+@app.command("export-demo")
+def export_demo_cmd(
+    results: Path = typer.Option(..., help="Results folder of `vld diagnose` (metrics.json)"),
+    demo: Path = typer.Option(Path("demo"), help="Demo folder to write into"),
+) -> None:
+    """Write demo/golden/*.json and demo/rules_limits.js from a diagnosis run."""
+    import json
+
+    from vld import export_demo
+
+    metrics = json.loads((Path(results) / "metrics.json").read_text(encoding="utf-8"))
+    for path in export_demo.export(demo, metrics["rules"]["limits"]):
+        typer.echo(f"golden      : {path}")
+    typer.echo(f"rule limits : {Path(demo) / 'rules_limits.js'} (from {results})")
+
+
 if __name__ == "__main__":
     app()

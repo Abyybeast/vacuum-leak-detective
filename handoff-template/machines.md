@@ -17,3 +17,13 @@ Last probed: (fill in after running `uv run vld info` on each machine)
 
 | date | task | machine | n scenarios | workers | duration | notes |
 |---|---|---|---|---|---|---|
+
+## Render benchmark (Blender)
+
+| date | scene | mode | machine | device | resolution | samples | frames | sec/frame | wall-clock | notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+
+## Split-render experiment
+
+| date | frames | A laptop alone | B Mac alone | C both in parallel | split (laptop/Mac) | speed-up min(A,B)/C | notes |
+|---|---|---|---|---|---|---|---|

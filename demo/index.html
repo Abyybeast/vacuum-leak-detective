@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vacuum Leak Detective</title>
+<script src="https://cdn.plot.ly/plotly-2.25.2.min.js" charset="utf-8"></script>
+<script>window.Plotly || document.write('<script src="vendor/plotly.min.js"><\/script>');</script>
+<style>
+  :root { --fig: #F0F0F0; --edge: #ADADAD; --text: #262626; --blue: #0072BD; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #C9CDD2; font: 12px Helvetica, Arial, sans-serif; color: var(--text); }
+  .window { max-width: 1400px; margin: 14px auto; background: var(--fig); border: 1px solid #8A8A8A;
+            box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+  .titlebar { display: flex; align-items: center; height: 30px; padding: 0 10px; background: #FFFFFF;
+              border-bottom: 1px solid #D4D4D4; font-size: 12px; }
+  .titlebar .logo { width: 16px; height: 16px; margin-right: 8px; border-radius: 2px;
+                    background: linear-gradient(135deg, #E16A1E 0%, #F2A33A 45%, #0072BD 46%, #4DBEEE 100%); }
+  .titlebar .wbtn { margin-left: auto; letter-spacing: 18px; color: #555; }
+  .menubar { display: flex; gap: 16px; padding: 4px 10px; border-bottom: 1px solid #D4D4D4; background: var(--fig); }
+  .menubar span { cursor: default; }
+  .menubar span:hover { color: #000; text-decoration: underline; }
+  .main { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 10px; padding: 10px; }
+  .axes { display: grid; grid-template-rows: 1fr 1fr; gap: 6px; min-height: 720px; }
+  .axes > div { min-height: 340px; }
+  .side { display: flex; flex-direction: column; gap: 8px; }
+  fieldset.uipanel { margin: 0; padding: 6px 8px 8px; border: 1px solid var(--edge); border-radius: 0; background: var(--fig); }
+  fieldset.uipanel legend { padding: 0 4px; font-size: 11px; color: #000; }
+  .urow { margin: 3px 0 5px; }
+  .urow label { display: block; font-size: 11px; margin-bottom: 1px; }
+  .uline { display: grid; grid-template-columns: 1fr 70px; gap: 6px; align-items: center; }
+  .uedit { width: 100%; height: 20px; padding: 1px 4px; font: 11px Helvetica, Arial, sans-serif; text-align: right;
+           border: 1px solid #7A7A7A; background: #FFFFFF; color: #000; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 16px; background: transparent; margin: 0; }
+  input[type=range]::-webkit-slider-runnable-track { height: 14px; background: #E6E6E6; border: 1px solid #ADADAD; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 14px; margin-top: -1px;
+           background: #FDFDFD; border: 1px solid #7A7A7A; box-shadow: inset 0 -2px 0 #DADADA; }
+  input[type=range]::-moz-range-track { height: 12px; background: #E6E6E6; border: 1px solid #ADADAD; }
+  input[type=range]::-moz-range-thumb { width: 10px; height: 12px; border-radius: 0; background: #FDFDFD; border: 1px solid #7A7A7A; }
+  .ucheck { display: flex; gap: 6px; align-items: center; font-size: 11px; margin-top: 4px; }
+  select, button.upush { font: 12px Helvetica, Arial, sans-serif; color: #000; }
+  select { width: 100%; height: 22px; border: 1px solid #7A7A7A; background: #FFFFFF; }
+  .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  button.upush { height: 30px; border: 1px solid #7A7A7A; border-radius: 2px;
+                 background: linear-gradient(#FDFDFD, #E3E3E3); cursor: pointer; }
+  button.upush:hover { border-color: var(--blue); background: linear-gradient(#F4F9FD, #DCEBF7); }
+  button.upush:active { background: #CCE4F7; }
+  .radios { display: flex; gap: 14px; font-size: 11px; }
+  table { border-collapse: collapse; width: 100%; font-size: 11px; }
+  #readouts td { padding: 2px 0; }
+  #readouts td + td { text-align: right; font-variant-numeric: tabular-nums; }
+  .verdict { font-size: 16px; font-weight: bold; padding: 4px 0 2px; }
+  .v_normal { color: #77AC30; }
+  .v_real_leak, .v_virtual_leak { color: #A2142F; }
+  .v_high_outgassing, .v_degraded_pump, .v_restriction { color: #D95319; }
+  .reason { margin: 2px 0 6px; line-height: 1.35; }
+  .checks th { text-align: left; font-weight: normal; color: #595959; border-bottom: 1px solid var(--edge); padding: 2px 0; }
+  .checks td { padding: 2px 0; font-variant-numeric: tabular-nums; }
+  .checks td + td, .checks th + th { text-align: right; }
+  .checks tr.bad td { color: #A2142F; font-weight: bold; }
+  .hint { color: #595959; font-size: 11px; margin: 6px 0 0; line-height: 1.35; }
+  .status { padding: 3px 10px; border-top: 1px solid #D4D4D4; font-size: 11px; color: #595959; }
+  @media (max-width: 900px) { .main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="window">
+  <div class="titlebar"><div class="logo"></div>Figure 1: Vacuum Leak Detective &mdash; pump-down and rate-of-rise
+    <span class="wbtn">&#8212; &#9744; &#10005;</span></div>
+  <div class="menubar"><span>File</span><span>Edit</span><span>View</span><span>Insert</span><span>Tools</span>
+    <span>Desktop</span><span>Window</span><span>Help</span></div>
+  <div class="main">
+    <div class="axes">
+      <div id="fig_pd"></div>
+      <div id="fig_ror"></div>
+    </div>
+    <div class="side">
+      <fieldset class="uipanel"><legend>Scenario</legend>
+        <select id="preset" aria-label="Preset scenario"></select>
+        <div class="radios" style="margin-top:6px">Pressure unit:
+          <label><input type="radio" name="unit" value="Torr" checked> Torr</label>
+          <label><input type="radio" name="unit" value="Pa"> Pa</label></div>
+      </fieldset>
+      <div id="controls"></div>
+      <div class="buttons">
+        <button class="upush" id="btn_ror">Run rate-of-rise test</button>
+        <button class="upush" id="btn_diag">Diagnose</button>
+      </div>
+      <fieldset class="uipanel"><legend>Readouts</legend><table id="readouts"></table></fieldset>
+      <fieldset class="uipanel"><legend>Diagnosis</legend><div id="diagnosis"></div></fieldset>
+    </div>
+  </div>
+  <div class="status">Lumped gas-balance model (O'Hanlon), two-stage pumping, stiff ODE solved in the browser.
+    Parameter ranges are simulation placeholders, not data from a real tool.</div>
+</div>
+<script src="vld.js"></script>
+<script src="rules_limits.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

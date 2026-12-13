@@ -18,12 +18,20 @@ powershell -ExecutionPolicy Bypass -File .\scripts\setup_windows.ps1
 ```
 Installs `uv` if needed, builds `.venv` from `uv.lock` with Python 3.12, creates `.env`, the data/results folders and `D:\handoff\.stignore`, then prints `vld info`.
 
+### CAD and render tools (laptop, for Phase 4b-4d)
+Installed on 2026-12-13: FreeCAD 1.0 (per-user, `%LOCALAPPDATA%\Programs\FreeCAD 1.0\bin`), Blender 5.3, ffmpeg, NVIDIA RTX 3050 Laptop GPU (4 GB). Paths are in `.env` (`VLD_FREECADCMD`, `VLD_FREECAD_GUI`, `VLD_BLENDER`, `VLD_CYCLES_DEVICE=OPTIX`; use `CUDA` if Blender does not offer OptiX). For a fresh laptop: `winget install FreeCAD.FreeCAD`, `winget install BlenderFoundation.Blender`, `winget install Gyan.FFmpeg`. CAD test dependencies: `uv sync --group cad`. Keep the laptop plugged in during long renders.
+
 ## 2. Mac mini (once, from the laptop)
 Needs a first commit in the laptop repo and `ssh macmini echo ok` working without a password.
 ```
 powershell -ExecutionPolicy Bypass -File .\scripts\setup_mac.ps1
 ```
-Creates `~/Projects/vacuum-leak-detective` on the Mac, adds the git remote `mac`, pushes the code, then runs `scripts/setup_mac.sh` there: `.venv`, `.env` (`VLD_MACHINE=macmini`), data/results folders, `~/handoff/.stignore`, and `vld info`. Safe to run again.
+Creates `~/Projects/vacuum-leak-detective` on the Mac, adds the git remote `mac`, pushes the code, then runs `scripts/setup_mac.sh` there: `.venv`, `.env` (`VLD_MACHINE=macmini`, Blender/FreeCAD paths, `VLD_CYCLES_DEVICE=METAL`), data/results folders, `~/handoff/.stignore`, and `vld info`. Safe to run again.
+
+FreeCAD, Blender and ffmpeg are **not** installed on the Mac by default (about 2 GB). Install them only when the Mac joins the render work (Phase 4d):
+```
+ssh macmini "bash ~/Projects/vacuum-leak-detective/scripts/setup_mac.sh --tools"
+```
 
 ## 3. First cross-machine test
 ```

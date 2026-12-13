@@ -49,12 +49,28 @@ vacuum-leak-detective/
 │   ├── features.py     # curve features
 │   ├── diagnose.py     # rule baseline + ML classifier
 │   ├── plotting.py     # MATLAB-style matplotlib helpers
+│   ├── chamber.py      # ChamberGeometry: single source of truth for dimensions (mm → SI here only)
 │   └── cli.py          # `vld` command line
+├── cad/                # FreeCAD model + technical drawing
+│   ├── geometry.json   # saved from ChamberGeometry (generated)
+│   ├── build_chamber.py   # FreeCADCmd script: model, STEP, STL, per-part STL
+│   ├── make_drawing.py    # FreeCAD GUI-mode script: TechDraw PDF
+│   └── out/            # chamber.FCStd, .step, .stl, parts/*.stl, chamber_drawing.pdf
+├── render/
+│   └── blender_scene.py   # `blender -b -P`: materials, lights, hero/turntable/exploded
 ├── tests/              # pytest; physics sanity tests first
 ├── demo/               # interactive web demo (static, MATLAB look)
 ├── notebooks/          # optional exploration only
 └── scripts/            # setup + dual-machine job scripts
 ```
+
+## CAD, technical drawing and rendering (free tools)
+- **FreeCAD** builds the chamber as a parametric model from a Python script (`cad/build_chamber.py`, run headless with `FreeCADCmd`). It reads `cad/geometry.json`, which is saved from `ChamberGeometry`. Exports to `cad/out/`: `chamber.FCStd`, `chamber.step` (engineering exchange), `chamber.stl`, `cavity.stl` (inner volume only) and one STL per part in `cad/out/parts/`. Part names are stable (`body`, `lid`, `lid_flange`, `pump_port`, `pump_pipe`, `gate_valve`, `gauge_port`, `gauge`, `feet`) because the drawing and the Blender scene refer to them.
+- **Technical drawing** ("gambar teknik"): FreeCAD TechDraw, A3 landscape, ISO first-angle projection with the projection symbol, front/top/side/isometric views plus one section through the pump port, dimensions in mm, item balloons with a parts list, and a title block (project, author, date, scale, units, projection). **TechDraw PDF export needs the FreeCAD GUI; it does not work with `FreeCADCmd` alone.** `cad/make_drawing.py` is therefore run in GUI mode and this step is laptop-only.
+- **Blender** renders from the per-part STL files with materials assigned by part name: hero stills, a turntable, and an exploded-view animation. Cycles device is set per machine with `VLD_CYCLES_DEVICE` (`OPTIX` on the laptop, `METAL` on the Mac mini) and passed to Blender after `--` as `--cycles-device`. Frames are written one file per frame (`frame_0001.png`) so two machines can render different frame ranges into the same synced folder without ever writing the same file.
+- Geometry rule: `ChamberGeometry` in `chamber.py` is the only place dimensions are defined. The simulator takes chamber volume and pump-line (d, L) from it. Cavity volume from the FreeCAD shape must match the analytical volume within 0.5 %, and the volume measured from `cavity.stl` within 2 %.
+- mm → m conversion happens only in `chamber.py`. Use standard ISO-K / ISO-KF nominal port sizes, cite the standard, and flag any dimension you could not verify.
+- Which machine runs which step, and how the two machines split a render: see `MACHINE_PLAN.md`.
 
 ## Paths and machines
 Two machines share work. Code goes through **git**; data and results go through the **Syncthing** folder `handoff`.
@@ -71,10 +87,17 @@ Two machines share work. Code goes through **git**; data and results go through 
 - Generate: `uv run vld generate --n 1000 --workers auto --out $VLD_DATA_DIR/run-<id>`
 - Train/evaluate: `uv run vld diagnose --data $VLD_DATA_DIR/run-<id> --out $VLD_RESULTS_DIR/run-<id>`
 - Figures: `uv run vld figures --results $VLD_RESULTS_DIR/run-<id>`
+- CAD model: `uv run vld cad` (needs FreeCAD; optional test deps: `uv sync --group cad`)
+- Technical drawing: `uv run vld drawing` (laptop only, opens the FreeCAD GUI)
+- Render: `uv run vld render --mode hero|turntable|exploded [--frames A-B] [--log-benchmark]` (needs Blender)
+
 
 ## Definition of done (v1)
 1. Physics tests pass (see PROMPTS.md Phase 1).
 2. 10,000-scenario dataset generated on the Mac, with timing recorded for laptop vs Mac.
 3. Rule-based baseline and ML classifier with confusion matrices; ML must beat the baseline on a held-out test set, and the report states where it still fails.
 4. Interactive demo: sliders for pump speed, leak rate, outgassing, valve conductance; live pump-down curve and RoR curve; "Diagnose" button.
-5. README with the headline plot, one-paragraph physics explanation, results table, and limitations.
+5. Parametric FreeCAD chamber (STEP + STL) whose volume and pump-line geometry drive the simulator, cross-checked against the shape and the STL, with a 3D tab in the demo.
+6. Technical drawing PDF (A3, ISO first-angle, dimensioned, parts list, title block) made with FreeCAD TechDraw.
+7. Blender renders: hero still, turntable and exploded-view animation, with a documented laptop vs Mac vs both-in-parallel render benchmark (see MACHINE_PLAN.md).
+8. README with the headline plot, the hero render, one-paragraph physics explanation, results table, and limitations.

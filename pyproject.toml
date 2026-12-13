@@ -26,6 +26,10 @@ dev = [
     "pytest",
     "ruff",
 ]
+# Optional: STL volume checks for the FreeCAD model (uv sync --group cad).
+cad = [
+    "trimesh",
+]
 
 [build-system]
 requires = ["hatchling"]

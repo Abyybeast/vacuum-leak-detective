@@ -20,3 +20,6 @@ results/
 # OS
 .DS_Store
 Thumbs.db
+
+# Local Plotly fallback for offline use (the page loads Plotly from the CDN first)
+demo/vendor/

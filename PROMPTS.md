@@ -1,5 +1,7 @@
 # Prompts for Claude Code — paste one phase at a time
 
+Which machine runs which step: see `MACHINE_PLAN.md`.
+
 Open Claude Code in the repo folder (`D:\github\vacuum-leak-detective`). Claude Code reads `CLAUDE.md` automatically. Paste one phase, let it finish, check the acceptance list yourself, commit, then move on. Do not paste several phases at once.
 
 ---
@@ -113,11 +115,86 @@ Acceptance:
 
 ---
 
+## Phase 4b — Parametric chamber in FreeCAD
+
+Can run any time after Phase 1; placed here so the Phase 4 demo exists to receive the 3D tab. Install FreeCAD first (SETUP.md) and set `VLD_FREECADCMD` in `.env`.
+
+```
+Build the parametric chamber in FreeCAD and make it the source of the chamber geometry for the simulator. Follow the "CAD, technical drawing and rendering" section of CLAUDE.md.
+1. src/vld/chamber.py: a `ChamberGeometry` dataclass (mm): inner diameter, height, wall thickness, pump-port diameter, pump-line length, gauge-port diameter, gate-valve body length, flange sizes (standard ISO-K / ISO-KF nominal sizes; cite the standard; flag anything unverified). Methods: analytical inner volume (cylinder plus port stubs) in m³, pump-line (d, L) in SI, and load/save JSON. This is the only place where mm becomes m.
+2. cad/build_chamber.py, run with FreeCADCmd: read cad/geometry.json and build the named parts listed in CLAUDE.md (Part workbench through Python), plus the cavity as a separate solid. Save cad/out/chamber.FCStd, export chamber.step and chamber.stl, cavity.stl, and one STL per part into cad/out/parts/.
+3. `vld cad`: write cad/geometry.json from ChamberGeometry, call FreeCADCmd (VLD_FREECADCMD), print the analytical volume, the FreeCAD shape volume and the STL volume. Fail with a clear message if FreeCAD is missing or the script errors.
+4. Tests (use the optional `cad` dependency group with trimesh; skip if FreeCAD is not installed): FreeCAD cavity volume within 0.5 % of analytical, cavity.stl volume within 2 %. Also: simulate.py takes volume and pump-line (d, L) from ChamberGeometry; a larger chamber diameter gives a longer pump-down time, a narrower pump line gives a longer one.
+5. Demo: add a "3D" tab (three.js from a CDN, no build step) built from the same parameters, with sliders for diameter, height and pump-line diameter, MATLAB-grey background. Parity check: JS volume equals Python volume within 0.5 %.
+Show me the test output and a screenshot of the model opened in FreeCAD.
+```
+
+Acceptance:
+- [ ] `uv run vld cad` creates .FCStd, .step, .stl and the part STLs
+- [ ] `chamber.step` opens in FreeCAD with all named parts
+- [ ] Cavity volume checks pass
+- [ ] Changing the diameter in one JSON changes the drawing geometry and the pump-down curve
+
+---
+
+## Phase 4c — Technical drawing ("gambar teknik") with FreeCAD TechDraw
+
+Laptop only: TechDraw PDF export needs the FreeCAD GUI.
+
+```
+Create cad/make_drawing.py that builds the technical drawing of the chamber with FreeCAD TechDraw from cad/out/chamber.FCStd (or chamber.step).
+- A3 landscape page, ISO first-angle projection with the projection symbol, drawn to a sensible standard scale (state it).
+- Views: front, top, right side, one isometric, and a section A-A through the pump port. Centerlines on cylinders and ports.
+- Dimensions in mm taken from geometry.json: inner diameter, overall height, wall thickness, pump-port and gauge-port diameters, pump-line length, flange outer diameters. No overlapping or duplicated dimensions.
+- Item balloons plus a parts list (item, name, nominal size, quantity).
+- Title block: project name, author (Afif Cahya Kautsar), date, scale, units (mm), projection, drawing number, and a note: "Nominal dimensions of a simulation model. Not for manufacture."
+- Export cad/out/chamber_drawing.pdf and chamber_drawing.svg.
+Run it in GUI mode (FreeCAD opens the file, the script exports and closes): `& "<path to FreeCAD.exe>" cad\make_drawing.py`. Headless FreeCADCmd cannot export TechDraw pages. If the script does not close itself, make it call the exit function at the end; if the GUI-mode script launch fails, tell me and give the manual steps instead of guessing.
+Add `vld drawing` to wrap this command. Show me the PDF pages as images.
+```
+
+Acceptance:
+- [ ] PDF opens and all dimensions are readable at A3
+- [ ] Every dimension equals the value in geometry.json (spot-check five)
+- [ ] Section view shows the pump port clearly
+- [ ] Title block states projection, scale and units
+
+---
+
+## Phase 4d — Blender rendering (hero, turntable, exploded view)
+
+```
+Create render/blender_scene.py (run as `blender -b -P render/blender_scene.py -- <args>`) and a `vld render` command that wraps it.
+Scene:
+- Import every STL in cad/out/parts/ and assign materials by part name: brushed stainless steel (body, lid, flanges, pipe), dark anodised aluminium (gate valve), glass or dark window if a viewport exists, matte black (gauge), rubber (feet). Procedural materials only; no downloaded textures.
+- Studio lighting with area lights and a simple world gradient, floor with soft shadow, camera presets: hero, top, side.
+- Cycles, adaptive sampling, OpenImageDenoise, modest sample counts first; Cycles device from `--cycles-device` (OPTIX or METAL or CPU), default from VLD_CYCLES_DEVICE.
+Modes (`--mode`): `hero` (one 3840x2160 PNG), `turntable` (120 frames, 1920x1080, 360° orbit), `exploded` (120 frames: parts move apart along their axes with easing, hold, then reassemble).
+Options: `--frames A-B` renders only that range; output file names are `frame_0001.png` style so different machines never write the same file; output folder `$VLD_RESULTS_DIR/renders/<mode>/`.
+`vld render` must print time per frame and total time, and append a row to the render benchmark table in `handoff/machines.md` when `--log-benchmark` is given.
+Test on one frame first and show me the hero image.
+```
+
+### Laptop + Mac split-render test (the dual-machine experiment)
+Follow `MACHINE_PLAN.md`, section "Split-render protocol". In short:
+1. One-frame timing test on each machine → seconds per frame.
+2. Compute the split so both machines finish together.
+3. Compare wall-clock time: laptop alone, Mac alone, both in parallel.
+4. Encode the video with ffmpeg only after Syncthing shows Up to Date on both machines and the frame count is complete.
+
+Acceptance:
+- [ ] Hero image looks like a product render, not a flat grey model
+- [ ] Turntable and exploded animation play smoothly (30 fps)
+- [ ] Benchmark rows for both machines in the render table
+- [ ] Parallel run is faster than the faster single machine; the speed-up is written down
+
+---
+
 ## Phase 5 — README and portfolio one-pager
 
 ```
 Write README.md for recruiters first, engineers second:
-1. Headline figure: normal vs leaking chamber pump-down + RoR, one image.
+1. Headline figure: normal vs leaking chamber pump-down + RoR, one image, next to the Blender hero render, and links to the technical drawing PDF and the exploded-view video.
 2. The one-line pitch and three bullet results (accuracy of baseline vs ML, scenarios generated, laptop vs Mac speed).
 3. "How it works" in one paragraph of physics, with the gas-balance equation.
 4. How to run (uv sync, three commands).
