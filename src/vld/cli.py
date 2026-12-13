@@ -45,5 +45,29 @@ def info() -> None:
             typer.echo(f"{label:<12}: {path} [{status}]")
 
 
+@app.command("plot-pumpdown")
+def plot_pumpdown_cmd(
+    minutes: float = typer.Option(60.0, help="Pump-down duration [min]"),
+    unit: str = typer.Option("Torr", help="Pressure unit: Torr or Pa"),
+) -> None:
+    """Simulate the default 50 L chamber and save figures/pumpdown_normal.png."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    from vld import plotting, simulate
+
+    results = resolve_dir("VLD_RESULTS_DIR")
+    if results is None:
+        raise typer.BadParameter("VLD_RESULTS_DIR is not set (see .env)")
+    out = results / "figures" / "pumpdown_normal.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    res = simulate.pumpdown(simulate.default_system(), t_end=minutes * 60)
+    plotting.plot_pumpdown(res, unit=unit).savefig(out)
+    typer.echo(f"crossover   : {res.t_cross / 60:.1f} min")
+    t3 = res.time_to(1e-3)
+    typer.echo(f"1e-3 Pa at  : {t3 / 60:.1f} min" if t3 else "1e-3 Pa     : not reached")
+    typer.echo(f"saved       : {out}")
+
+
 if __name__ == "__main__":
     app()
