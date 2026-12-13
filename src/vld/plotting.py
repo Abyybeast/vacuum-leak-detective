@@ -75,3 +75,40 @@ def plot_pumpdown(result, unit: str = "Torr", title: str = "Pump-down, 50 L cham
     ax.legend(loc="upper right", fontsize=8, frameon=True, edgecolor="#262626", fancybox=False)
     fig.tight_layout()
     return fig
+
+
+def plot_examples(df, manifest: dict, per_class: int = 3, unit: str = "Torr"):
+    """Grid: one row per fault class; pump-down (log P vs log t) and normalized RoR curves."""
+    classes = manifest["classes"]
+    plt.rcParams["font.family"] = "sans-serif"
+    plt.rcParams["font.sans-serif"] = FONT
+    fig, axes = plt.subplots(len(classes), 2, figsize=(9.0, 2.0 * len(classes)), dpi=130,
+                             facecolor=FIGURE_BG, squeeze=False)
+    pd_t = np.asarray(manifest["pd_t"])
+    ror_t = np.asarray(manifest["ror_t"])
+    for row, label in enumerate(classes):
+        ax_pd, ax_ror = axes[row]
+        matlab_axes(ax_pd)
+        matlab_axes(ax_ror)
+        examples = df[df["label"] == label].head(per_class)
+        for k, (_, sc) in enumerate(examples.iterrows()):
+            color = COLORS[k % len(COLORS)]
+            ax_pd.loglog(pd_t[1:] / 60.0, to_unit(sc["pd_p"][1:], unit), color=color,
+                         linewidth=1.0)
+            p = np.asarray(sc["ror_p"], dtype=float)
+            rise = (p - p[0]) / (p[-1] - p[0]) if p[-1] != p[0] else p * 0
+            ax_ror.plot(ror_t, rise, color=color, linewidth=1.0,
+                        label=f"#{int(sc['scenario'])}")
+        ax_ror.plot(ror_t, ror_t / ror_t[-1], color="#808080", linestyle=":", linewidth=0.8)
+        ax_pd.set_ylabel(f"{label}\n({unit})", fontsize=9, fontweight="bold")
+        ax_ror.set_ylabel("Normalized rise", fontsize=8)
+        ax_ror.set_xlim(0, ror_t[-1])
+        if row == 0:
+            ax_pd.set_title("Pump-down", fontsize=10, fontweight="bold")
+            ax_ror.set_title("Rate of rise after 30 min (dotted: linear)", fontsize=10,
+                             fontweight="bold")
+        if row == len(classes) - 1:
+            ax_pd.set_xlabel("Time (min)", fontsize=9)
+            ax_ror.set_xlabel("Time after valve closed (s)", fontsize=9)
+    fig.tight_layout()
+    return fig

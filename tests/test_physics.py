@@ -120,3 +120,13 @@ def test_gauge_noise_is_multiplicative_and_seeded() -> None:
     assert np.array_equal(a, b)
     assert np.std(np.log(a / p)) == pytest.approx(0.10, rel=0.05)
     assert np.all(a > 0)
+
+
+def test_gauge_handover_has_no_step() -> None:
+    # Pirani reads 20 % high, ion gauge 20 % low; a combination gauge blends them smoothly.
+    p = np.logspace(-3, 1, 400)
+    r = simulate.gauge(p, rng=np.random.default_rng(0), pirani_noise=0.0, ion_noise=0.0,
+                       sig_digits=6, scale_pirani=1.2, scale_ion=0.8)
+    ratio = r / p
+    assert ratio[0] == pytest.approx(0.8, rel=1e-4) and ratio[-1] == pytest.approx(1.2, rel=1e-4)
+    assert np.max(np.abs(np.diff(ratio))) < 0.01

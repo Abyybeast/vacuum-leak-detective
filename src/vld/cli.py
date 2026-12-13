@@ -69,5 +69,46 @@ def plot_pumpdown_cmd(
     typer.echo(f"saved       : {out}")
 
 
+@app.command()
+def generate(
+    n: int = typer.Option(..., help="Number of scenarios"),
+    out: Path = typer.Option(..., help="Output folder (must be new or empty)"),
+    seed: int = typer.Option(0, help="Random seed; (seed, n) fixes the dataset"),
+    workers: str = typer.Option("auto", help="'auto' or a number of processes"),
+    chunk_size: int | None = typer.Option(None, help="Scenarios per Parquet file"),
+) -> None:
+    """Generate simulated chambers (Parquet chunks + manifest.json)."""
+    from vld import generate as gen
+
+    manifest = gen.generate(n=n, seed=seed, out=out, workers=workers, chunk_size=chunk_size)
+    typer.echo(f"scenarios   : {manifest['n']} ({manifest['workers']} workers)")
+    typer.echo(f"duration    : {manifest['duration_s']:.1f} s "
+               f"({manifest['scenarios_per_s']} scenarios/s)")
+    typer.echo(f"saved       : {out}")
+
+
+@app.command("plot-examples")
+def plot_examples_cmd(
+    data: Path = typer.Option(..., help="Folder written by `vld generate`"),
+    per_class: int = typer.Option(3, help="Example curves per class"),
+    unit: str = typer.Option("Torr", help="Pressure unit: Torr or Pa"),
+) -> None:
+    """Grid of example pump-down and RoR curves per class -> figures/examples_<run>.png."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    from vld import generate as gen
+    from vld import plotting
+
+    results = resolve_dir("VLD_RESULTS_DIR")
+    if results is None:
+        raise typer.BadParameter("VLD_RESULTS_DIR is not set (see .env)")
+    df, manifest = gen.load(data)
+    out = results / "figures" / f"examples_{Path(data).name}.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    plotting.plot_examples(df, manifest, per_class=per_class, unit=unit).savefig(out)
+    typer.echo(f"saved       : {out}")
+
+
 if __name__ == "__main__":
     app()

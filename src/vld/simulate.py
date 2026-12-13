@@ -173,15 +173,23 @@ def gauge(
     ion_noise: float = 0.10,
     p_switch: float = 0.1,
     sig_digits: int = 3,
+    scale_pirani: float = 1.0,
+    scale_ion: float = 1.0,
 ) -> np.ndarray:
     """Simulated gauge reading of true pressure `p` [Pa].
 
-    Multiplicative log-normal noise (sigma = relative noise, Pirani above `p_switch`, ion gauge
-    below), then rounding to `sig_digits` significant digits (finite display resolution).
-    TODO: the 10 % default is a placeholder; real gauge accuracy is in the gauge datasheet.
+    Pirani gauge above `p_switch`, ion gauge below (blended over one decade). Each has a systematic calibration factor
+    (`scale_*`, constant for one gauge) and multiplicative log-normal sample noise
+    (sigma = relative noise). The reading is rounded to `sig_digits` significant digits
+    (finite display resolution).
+    TODO: the default noise levels are placeholders; real values are in the gauge datasheet.
     """
     p = np.asarray(p, dtype=float)
-    sigma = np.where(p >= p_switch, pirani_noise, ion_noise)
-    reading = p * np.exp(sigma * rng.standard_normal(p.shape))
+    # Combination gauge: blend ion -> Pirani log-linearly over one decade centred on p_switch,
+    # so there is no step in the reading at the handover.
+    w = np.clip(np.log10(p / p_switch) + 0.5, 0.0, 1.0)  # 0 = ion gauge, 1 = Pirani
+    sigma = (1 - w) * ion_noise + w * pirani_noise
+    scale = np.exp((1 - w) * np.log(scale_ion) + w * np.log(scale_pirani))
+    reading = p * scale * np.exp(sigma * rng.standard_normal(p.shape))
     exponent = np.floor(np.log10(reading)) - (sig_digits - 1)
     return np.round(reading / 10.0**exponent) * 10.0**exponent
