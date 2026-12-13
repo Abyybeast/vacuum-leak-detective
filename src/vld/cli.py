@@ -176,5 +176,26 @@ def cad_cmd(
                "cavity.stl, parts/)")
 
 
+@app.command("drawing")
+def drawing_cmd(
+    out: Path = typer.Option(None, help="Folder holding chamber.FCStd (default: cad/out)"),
+) -> None:
+    """Make the A3 technical drawing (PDF + SVG) with FreeCAD TechDraw. Laptop only: opens the
+    FreeCAD GUI for about 20 s. Run `vld cad` first."""
+    from vld import cad
+
+    out = out or cad.DEFAULT_OUT
+    try:
+        report = cad.drawing(cad.DEFAULT_GEOMETRY, out)
+    except cad.CadError as err:
+        typer.echo(f"error: {err}", err=True)
+        raise typer.Exit(1) from err
+    for d in report["dimensions"]:
+        typer.echo(f"  {d['name']:<15} {d['measured_mm']:8.1f} mm (geometry.json "
+                   f"{d['expected_mm']:.1f})")
+    typer.echo(f"drawing : {Path(out) / 'chamber_drawing.pdf'} and .svg "
+               f"(scale {report['scale']}, {report['projection']} projection)")
+
+
 if __name__ == "__main__":
     app()

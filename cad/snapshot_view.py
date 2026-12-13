@@ -37,6 +37,7 @@ def run():
     view.viewIsometric()
     view.fitAll()
     view.saveImage(os.path.join(OUT, "freecad_view.png"), 1600, 1200, "White")
+    App.closeDocument(doc.Name)  # never save the check document
     QtCore.QTimer.singleShot(500, Gui.getMainWindow().close)
 
 
