@@ -8,7 +8,7 @@
  {"scene": "chart_real_leak", "start": 10, "end": 145, "style": "caption", "text": "Higher base pressure, and a straight-line rise when the valve closes"},
  {"scene": "cause_outgassing", "start": 10, "end": 175, "style": "lower_third", "text": "High outgassing: gas (mostly water) comes off the walls, slowly decaying"},
  {"scene": "cause_outgassing", "start": 10, "end": 175, "style": "note", "text": "Illustration"},
- {"scene": "chart_outgassing", "start": 10, "end": 145, "style": "caption", "text": "Slow approach to base pressure; the rise flattens over time"},
+ {"scene": "chart_outgassing", "start": 10, "end": 145, "style": "caption", "text": "Higher base pressure and a faster rise: more gas is coming off the walls"},
  {"scene": "cause_virtual_leak", "start": 10, "end": 175, "style": "lower_third", "text": "Virtual leak: gas trapped behind a screw or a weld bleeds out"},
  {"scene": "cause_virtual_leak", "start": 10, "end": 175, "style": "note", "text": "Illustration"},
  {"scene": "chart_virtual_leak", "start": 10, "end": 145, "style": "caption", "text": "The rise levels off once the trapped pocket is empty"},

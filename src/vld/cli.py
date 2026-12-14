@@ -328,6 +328,33 @@ def video_numbers_cmd(
         typer.echo(f"  {key:<20}: {value}")
 
 
+def _timeline_scenes(source: str) -> dict[str, int]:
+    import json
+
+    tl = json.loads((VIDEO_DIR / "timeline.json").read_text(encoding="utf-8"))
+    return {s["id"]: s["frames"] for sec in tl["sections"] for s in sec["scenes"]
+            if s["source"] == source}
+
+
+@video_app.command("charts")
+def video_charts_cmd(
+    only: str = typer.Option(None, help="Render only this chart scene id"),
+) -> None:
+    """Animated chart frame sequences -> $VLD_RESULTS_DIR/video/charts/<scene>/."""
+    from vld.video import charts
+
+    res_dir = resolve_dir("VLD_RESULTS_DIR")
+    if res_dir is None:
+        raise typer.BadParameter("VLD_RESULTS_DIR is not set (see .env)")
+    scenes = _timeline_scenes("chart")
+    if only:
+        scenes = {only: scenes[only]}
+    for scene, frames in scenes.items():
+        out = res_dir / "video" / "charts" / scene
+        n = charts.render_sequence(scene, out, frames)
+        typer.echo(f"{scene:<22}: {n} frames -> {out}")
+
+
 @video_app.command("captions")
 def video_captions_cmd(
     media: Path = typer.Option(Path("docs/media"), help="Folder with numbers.json"),
