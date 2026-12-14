@@ -1,51 +1,310 @@
 [
- {"scene": "hook_gauge", "start": 20, "end": 200, "style": "title", "text": "Your vacuum chamber won't pump down."},
- {"scene": "hook_gauge", "start": 210, "end": 430, "style": "title", "text": "A leak? Dirty walls? A tired pump? Which one?"},
-
- {"scene": "causes_intro", "start": 10, "end": 140, "style": "title", "text": "Five reasons a chamber pumps down slowly"},
- {"scene": "cause_real_leak", "start": 10, "end": 175, "style": "lower_third", "text": "Real leak: air enters through a bad seal, at a constant rate"},
- {"scene": "cause_real_leak", "start": 10, "end": 175, "style": "note", "text": "Illustration"},
- {"scene": "chart_real_leak", "start": 10, "end": 145, "style": "caption", "text": "Higher base pressure, and a straight-line rise when the valve closes"},
- {"scene": "cause_outgassing", "start": 10, "end": 175, "style": "lower_third", "text": "High outgassing: gas (mostly water) comes off the walls, slowly decaying"},
- {"scene": "cause_outgassing", "start": 10, "end": 175, "style": "note", "text": "Illustration"},
- {"scene": "chart_outgassing", "start": 10, "end": 145, "style": "caption", "text": "Higher base pressure and a faster rise: more gas is coming off the walls"},
- {"scene": "cause_virtual_leak", "start": 10, "end": 175, "style": "lower_third", "text": "Virtual leak: gas trapped behind a screw or a weld bleeds out"},
- {"scene": "cause_virtual_leak", "start": 10, "end": 175, "style": "note", "text": "Illustration"},
- {"scene": "chart_virtual_leak", "start": 10, "end": 145, "style": "caption", "text": "The rise levels off once the trapped pocket is empty"},
- {"scene": "cause_degraded_pump", "start": 10, "end": 175, "style": "lower_third", "text": "Degraded pump: the turbo pump removes gas more slowly than its spec"},
- {"scene": "cause_degraded_pump", "start": 10, "end": 175, "style": "note", "text": "Illustration"},
- {"scene": "chart_degraded_pump", "start": 10, "end": 145, "style": "caption", "text": "Slower pump-down, but a normal rise: no extra gas is coming in"},
- {"scene": "cause_restriction", "start": 10, "end": 175, "style": "lower_third", "text": "Restriction: a pinched or blocked pump line limits the flow"},
- {"scene": "cause_restriction", "start": 10, "end": 175, "style": "note", "text": "Illustration"},
- {"scene": "chart_restriction", "start": 10, "end": 145, "style": "caption", "text": "Looks like a weak pump; the pump line conductance is the difference"},
-
- {"scene": "how_equation", "start": 10, "end": 200, "style": "title", "text": "One gas balance for the whole chamber"},
- {"scene": "how_equation", "start": 210, "end": 410, "style": "caption", "text": "Gas in (walls, leak, trapped pocket) minus gas out (pump through its line)"},
- {"scene": "chart_ror_shapes", "start": 10, "end": 200, "style": "title", "text": "The rate-of-rise test"},
- {"scene": "chart_ror_shapes", "start": 10, "end": 440, "style": "caption", "text": "After {t_iso}, close the valve and record the pressure for {ror_duration}"},
- {"scene": "chart_ror_shapes", "start": 220, "end": 440, "style": "callout", "text": "Straight = leak · slowing = outgassing · levelling = virtual leak"},
- {"scene": "how_dataset", "start": 10, "end": 160, "style": "title", "text": "{n_scenarios} simulated chambers, each one different, each with one fault"},
- {"scene": "how_dataset", "start": 170, "end": 320, "style": "caption", "text": "On {n_test} unseen chambers: rule baseline {rules_accuracy}, machine learning {ml_accuracy}"},
- {"scene": "how_dataset", "start": 170, "end": 320, "style": "note", "text": "Simulated data"},
-
- {"scene": "use_demo", "start": 10, "end": 300, "style": "lower_third", "text": "Interactive demo: open demo/index.html, no install needed"},
- {"scene": "use_demo", "start": 300, "end": 740, "style": "callout", "text": "Raise the leak rate, run the test, press Diagnose (rule baseline)"},
- {"scene": "use_terminal", "start": 10, "end": 740, "style": "lower_third", "text": "Or from the command line: simulate, then diagnose"},
- {"scene": "use_terminal", "start": 450, "end": 740, "style": "note", "text": "Small demo run: {small_run_n} chambers (rules {small_rules_accuracy}, ML {small_ml_accuracy})"},
-
- {"scene": "case_intro", "start": 10, "end": 140, "style": "title", "text": "Case study: a chamber that is slow to pump down"},
- {"scene": "chart_case_ror", "start": 10, "end": 350, "style": "caption", "text": "The rise is a straight line, {case_ror_ratio} steeper than a healthy chamber"},
- {"scene": "chart_case_ror", "start": 180, "end": 350, "style": "callout", "text": "Slope × volume = leak rate: {case_leak_rate}"},
- {"scene": "case_diagnosis", "start": 10, "end": 230, "style": "title", "text": "Diagnosis: {case_ml_label} (ML, p = {case_ml_p}) · rule baseline: {case_rules_label}"},
- {"scene": "case_diagnosis", "start": 90, "end": 230, "style": "note", "text": "Real leaks are the hardest class: {ml_real_leak_recall} recall on the test set"},
- {"scene": "case_leak_check", "start": 10, "end": 290, "style": "lower_third", "text": "Helium leak check along the lid seal finds the leak"},
- {"scene": "case_leak_check", "start": 10, "end": 290, "style": "note", "text": "Illustration"},
- {"scene": "case_fix", "start": 10, "end": 170, "style": "lower_third", "text": "Replace the O-ring"},
- {"scene": "case_fix", "start": 10, "end": 170, "style": "note", "text": "Illustration"},
- {"scene": "chart_case_after", "start": 10, "end": 115, "style": "caption", "text": "After the fix: the rise is back to normal"},
-
- {"scene": "close_renders", "start": 10, "end": 290, "style": "lower_third", "text": "Parametric CAD model, technical drawing and renders, all from one geometry"},
- {"scene": "close_summary", "start": 10, "end": 290, "style": "title", "text": "Vacuum Leak Detective"},
- {"scene": "close_summary", "start": 60, "end": 290, "style": "caption", "text": "Physics simulator · rate-of-rise test · fault diagnosis · open source"},
- {"scene": "close_summary", "start": 120, "end": 290, "style": "note", "text": "Afif Cahya Kautsar · {github_url}"}
+ {
+  "scene": "hook_gauge",
+  "start": 20,
+  "end": 200,
+  "style": "title",
+  "text": "Your vacuum chamber won't pump down."
+ },
+ {
+  "scene": "hook_gauge",
+  "start": 210,
+  "end": 430,
+  "style": "title",
+  "text": "A leak? Dirty walls? A tired pump? Which one?"
+ },
+ {
+  "scene": "causes_intro",
+  "start": 10,
+  "end": 140,
+  "style": "title",
+  "text": "Five reasons a chamber pumps down slowly"
+ },
+ {
+  "scene": "cause_real_leak",
+  "start": 10,
+  "end": 175,
+  "style": "lower_third",
+  "text": "Real leak: air enters through a bad seal, at a constant rate"
+ },
+ {
+  "scene": "cause_real_leak",
+  "start": 10,
+  "end": 175,
+  "style": "note",
+  "text": "Illustration"
+ },
+ {
+  "scene": "chart_real_leak",
+  "start": 10,
+  "end": 145,
+  "style": "caption",
+  "text": "Higher base pressure, and a straight-line rise when the valve closes"
+ },
+ {
+  "scene": "cause_outgassing",
+  "start": 10,
+  "end": 175,
+  "style": "lower_third",
+  "text": "High outgassing: water and other gases come off the walls and fade slowly"
+ },
+ {
+  "scene": "cause_outgassing",
+  "start": 10,
+  "end": 175,
+  "style": "note",
+  "text": "Illustration"
+ },
+ {
+  "scene": "chart_outgassing",
+  "start": 10,
+  "end": 145,
+  "style": "caption",
+  "text": "Slow approach to base pressure, and the rise flattens over time"
+ },
+ {
+  "scene": "cause_virtual_leak",
+  "start": 10,
+  "end": 175,
+  "style": "lower_third",
+  "text": "Virtual leak: gas trapped behind a screw or a weld bleeds out"
+ },
+ {
+  "scene": "cause_virtual_leak",
+  "start": 10,
+  "end": 175,
+  "style": "note",
+  "text": "Illustration"
+ },
+ {
+  "scene": "chart_virtual_leak",
+  "start": 10,
+  "end": 145,
+  "style": "caption",
+  "text": "The rise levels off once the trapped pocket is empty"
+ },
+ {
+  "scene": "cause_degraded_pump",
+  "start": 10,
+  "end": 175,
+  "style": "lower_third",
+  "text": "Degraded pump: the turbo pump removes gas more slowly than its spec"
+ },
+ {
+  "scene": "cause_degraded_pump",
+  "start": 10,
+  "end": 175,
+  "style": "note",
+  "text": "Illustration"
+ },
+ {
+  "scene": "chart_degraded_pump",
+  "start": 10,
+  "end": 145,
+  "style": "caption",
+  "text": "Slower pump-down, but a normal rise: no extra gas is coming in"
+ },
+ {
+  "scene": "cause_restriction",
+  "start": 10,
+  "end": 175,
+  "style": "lower_third",
+  "text": "Restriction: a pinched or blocked pump line limits the flow"
+ },
+ {
+  "scene": "cause_restriction",
+  "start": 10,
+  "end": 175,
+  "style": "note",
+  "text": "Illustration"
+ },
+ {
+  "scene": "chart_restriction",
+  "start": 10,
+  "end": 145,
+  "style": "caption",
+  "text": "Looks like a weak pump, but the pump line is what limits the flow"
+ },
+ {
+  "scene": "how_equation",
+  "start": 10,
+  "end": 200,
+  "style": "title",
+  "text": "One gas balance for the whole chamber"
+ },
+ {
+  "scene": "how_equation",
+  "start": 210,
+  "end": 410,
+  "style": "caption",
+  "text": "Gas comes in from the walls, a leak or a trapped pocket. The pump takes it out through its line"
+ },
+ {
+  "scene": "chart_ror_shapes",
+  "start": 10,
+  "end": 200,
+  "style": "title",
+  "text": "The rate-of-rise test"
+ },
+ {
+  "scene": "chart_ror_shapes",
+  "start": 10,
+  "end": 440,
+  "style": "caption",
+  "text": "After {t_iso}, close the valve and record the pressure for {ror_duration}"
+ },
+ {
+  "scene": "chart_ror_shapes",
+  "start": 220,
+  "end": 440,
+  "style": "callout",
+  "text": "Straight: leak. Slowing: outgassing. Levelling off: virtual leak"
+ },
+ {
+  "scene": "how_dataset",
+  "start": 10,
+  "end": 160,
+  "style": "title",
+  "text": "{n_scenarios} simulated chambers, each one different, each with one fault"
+ },
+ {
+  "scene": "how_dataset",
+  "start": 170,
+  "end": 320,
+  "style": "caption",
+  "text": "On {n_test} unseen chambers: rule baseline {rules_accuracy}, machine learning {ml_accuracy}"
+ },
+ {
+  "scene": "how_dataset",
+  "start": 170,
+  "end": 320,
+  "style": "note",
+  "text": "Simulated data"
+ },
+ {
+  "scene": "use_demo",
+  "start": 10,
+  "end": 300,
+  "style": "lower_third",
+  "text": "Interactive demo: open demo/index.html, no install needed"
+ },
+ {
+  "scene": "use_demo",
+  "start": 300,
+  "end": 740,
+  "style": "callout",
+  "text": "Raise the leak rate, run the test, then press Diagnose"
+ },
+ {
+  "scene": "use_terminal",
+  "start": 10,
+  "end": 740,
+  "style": "lower_third",
+  "text": "Or from the command line: simulate, then diagnose"
+ },
+ {
+  "scene": "use_terminal",
+  "start": 450,
+  "end": 740,
+  "style": "note",
+  "text": "Small demo run with {small_run_n} chambers: rules {small_rules_accuracy}, ML {small_ml_accuracy}"
+ },
+ {
+  "scene": "case_intro",
+  "start": 10,
+  "end": 140,
+  "style": "title",
+  "text": "Case study: a chamber that is slow to pump down"
+ },
+ {
+  "scene": "chart_case_ror",
+  "start": 10,
+  "end": 350,
+  "style": "caption",
+  "text": "The rise is a straight line, {case_ror_ratio} steeper than a healthy chamber"
+ },
+ {
+  "scene": "chart_case_ror",
+  "start": 180,
+  "end": 350,
+  "style": "callout",
+  "text": "Slope × volume = leak rate: {case_leak_rate}"
+ },
+ {
+  "scene": "case_diagnosis",
+  "start": 10,
+  "end": 230,
+  "style": "title",
+  "text": "Machine learning: {case_ml_label} (p = {case_ml_p})\nRule baseline: {case_rules_label}"
+ },
+ {
+  "scene": "case_diagnosis",
+  "start": 90,
+  "end": 230,
+  "style": "note",
+  "text": "Real leaks are the hardest class: {ml_real_leak_recall} recall on the test set"
+ },
+ {
+  "scene": "case_leak_check",
+  "start": 10,
+  "end": 290,
+  "style": "lower_third",
+  "text": "Helium leak check along the lid seal finds the leak"
+ },
+ {
+  "scene": "case_leak_check",
+  "start": 10,
+  "end": 290,
+  "style": "note",
+  "text": "Illustration"
+ },
+ {
+  "scene": "case_fix",
+  "start": 10,
+  "end": 170,
+  "style": "lower_third",
+  "text": "Replace the O-ring"
+ },
+ {
+  "scene": "case_fix",
+  "start": 10,
+  "end": 170,
+  "style": "note",
+  "text": "Illustration"
+ },
+ {
+  "scene": "chart_case_after",
+  "start": 10,
+  "end": 115,
+  "style": "caption",
+  "text": "After the fix: the rise is back to normal"
+ },
+ {
+  "scene": "close_renders",
+  "start": 10,
+  "end": 290,
+  "style": "lower_third",
+  "text": "Parametric CAD model, technical drawing and renders, all from one geometry"
+ },
+ {
+  "scene": "close_summary",
+  "start": 10,
+  "end": 290,
+  "style": "title",
+  "text": "Vacuum Leak Detective"
+ },
+ {
+  "scene": "close_summary",
+  "start": 60,
+  "end": 290,
+  "style": "caption",
+  "text": "Physics simulator, rate-of-rise test and fault diagnosis. Open source."
+ },
+ {
+  "scene": "close_summary",
+  "start": 120,
+  "end": 290,
+  "style": "note",
+  "text": "Afif Cahya Kautsar\n{github_url}"
+ }
 ]

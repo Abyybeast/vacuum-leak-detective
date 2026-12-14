@@ -110,9 +110,9 @@ def video_numbers(model_path: Path, metrics: dict, terminal: Path, timeline: dic
         "small_ml_accuracy": small["ml_accuracy"],
         "case_leak_rate": f"{_sci(q, 0)} Pa·m³/s",
         "case_ror_ratio": f"{ratio:.1f}x",
-        "case_ml_label": diag["ml_label"],
+        "case_ml_label": diag["ml_label"].replace("_", " "),  # on screen: "real leak"
         "case_ml_p": f"{diag['ml_p']:.2f}",
-        "case_rules_label": diag["rules_label"],
+        "case_rules_label": diag["rules_label"].replace("_", " "),
         "ml_real_leak_recall": f"{100 * metrics['ml']['recall']['real_leak']:.1f} %",
         "github_url": timeline["github_url"],
     }

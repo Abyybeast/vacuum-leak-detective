@@ -48,7 +48,7 @@ export const CausesIntro: React.FC<{ captions: Caption[] }> = ({ captions }) => 
 // Chamber gas balance (CLAUDE.md "Physics model (v1)"; O'Hanlon, A User's Guide to Vacuum Technology)
 const TERMS: { tex: React.ReactNode; label: string; colour: string }[] = [
   { tex: <>V&thinsp;dP/dt =</>, label: "change in chamber gas", colour: C.text },
-  { tex: <>Q<sub>out</sub>(t)</>, label: "walls (outgassing)", colour: C.yellow },
+  { tex: <>Q<sub>out</sub>(t)</>, label: "outgassing from the walls", colour: C.yellow },
   { tex: <>+ Q<sub>leak</sub></>, label: "real leak", colour: C.orange },
   { tex: <>+ Q<sub>virt</sub>(t)</>, label: "trapped pocket", colour: C.purple },
   { tex: <>+ Q<sub>perm</sub></>, label: "permeation", colour: C.dim },
@@ -103,7 +103,7 @@ export const HowDataset: React.FC<{ accuracy: { rules: number; ml: number }; nSc
         <div style={{ position: "absolute", width: 1300, display: "flex", flexDirection: "column", gap: 44, opacity: Math.min(1, bars * 3) }}>
           {[
             { name: "Rule baseline", value: accuracy.rules, colour: "#8B949E" },
-            { name: "Machine learning (gradient boosting)", value: accuracy.ml, colour: C.blue },
+            { name: "Machine learning", value: accuracy.ml, colour: C.blue },
           ].map((b) => (
             <div key={b.name}>
               <div style={{ fontSize: 34, color: C.text, marginBottom: 12, display: "flex", justifyContent: "space-between" }}>

@@ -17,8 +17,8 @@ export const Note: React.FC<{ c: Caption; dark?: boolean; foot?: boolean }> = ({
   const v = shown(useCurrentFrame(), c.start, c.end);
   if (foot) {
     return (
-      <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 120 }}>
-        <div style={{ ...rise(v, 12), fontSize: 32, color: C.dim, textAlign: "center" }}>{c.text}</div>
+      <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 110 }}>
+        <div style={{ ...rise(v, 12), fontSize: 32, color: C.dim, textAlign: "center", whiteSpace: "pre-line", lineHeight: 1.4 }}>{c.text}</div>
       </AbsoluteFill>
     );
   }
@@ -177,7 +177,7 @@ export const CardText: React.FC<{ captions: Caption[]; centred: boolean }> = ({ 
               key={c.text}
               style={{ justifyContent: centred ? "center" : "flex-start", alignItems: "center", paddingTop: centred ? 0 : 110 }}
             >
-              <div style={{ ...rise(v), fontSize: centred ? 88 : SIZE.title, fontWeight: 700, color: C.text, maxWidth: 1760, textAlign: "center", lineHeight: 1.12 }}>
+              <div style={{ ...rise(v), fontSize: centred ? 88 : SIZE.title, fontWeight: 700, color: C.text, maxWidth: 1760, textAlign: "center", lineHeight: 1.12, whiteSpace: "pre-line" }}>
                 {c.text}
               </div>
               <div style={{ marginTop: 28, height: 6, borderRadius: 3, width: 160 * v, background: C.orange }} />
@@ -189,7 +189,7 @@ export const CardText: React.FC<{ captions: Caption[]; centred: boolean }> = ({ 
         .map((c) => {
           const v = shown(frame, c.start, c.end);
           return (
-            <AbsoluteFill key={c.text} style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: centred ? 200 : 90 }}>
+            <AbsoluteFill key={c.text} style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: centred ? 250 : 90 }}>
               <div style={{ ...rise(v), fontSize: SIZE.caption, color: C.dim, maxWidth: 1600, textAlign: "center", lineHeight: 1.25 }}>{c.text}</div>
             </AbsoluteFill>
           );
