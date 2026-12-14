@@ -20,6 +20,15 @@ Scene:
 
 Laptop timings (RTX 3050 Laptop, OPTIX, 2026-12-14): hero 4K 140 s; turntable 17 s per frame and exploded 19 s per frame at 1080p. The first frame of a run is slower because of the GPU kernel compile; `vld render` leaves it out of sec/frame.
 
+Final videos (2026-12-14): `--resolution 2560x1440 --samples 256 --length 360` for both modes (360 frames, 12 s at 30 fps), split between the two machines by speed with `--frames` ranges and `--resume`:
+
+| machine | device | sec/frame at 1440p, 256 samples | frames rendered |
+|---|---|---|---|
+| laptop (RTX 3050 Laptop) | OPTIX | 52.7-58.1 | 436 (turntable 1-140, exploded 1-296) |
+| Mac mini (Apple M6, 12-core GPU) | METAL | 38.5-43.8 | 284 (turntable 141-360, exploded 297-360) |
+
+The laptop rendered for 6.6 h. The Mac joined after 3.6 h (it was held up by macOS Setup Assistant after an update) and rendered for 3.4 h; the whole run took about 7 h. For comparison, the laptop alone would need about 11 h, and both machines from the start about 4.7 h. The Mac is about 1.4x faster per frame. Per-run rows are in `handoff/machines.md`. Keep the laptop on mains power and stop it from sleeping during a long render: a Modern Standby pause stretched one frame to 7.8 h.
+
 Encode (after all frames are present):
 
 ```
