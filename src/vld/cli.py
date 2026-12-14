@@ -302,6 +302,32 @@ VIDEO_DIR = Path("video")
 VIDEO_BUILD = VIDEO_DIR / "build"
 
 
+@video_app.command("numbers")
+def video_numbers_cmd(
+    results: Path = typer.Option(None, help="Diagnosis run with model.joblib and metrics.json "
+                                 "(default: $VLD_RESULTS_DIR/full-10k)"),
+) -> None:
+    """Case-study diagnosis and other video numbers -> video/build/video_numbers.json."""
+    import json
+
+    from vld.video import case
+
+    res_dir = resolve_dir("VLD_RESULTS_DIR")
+    results = results or (res_dir / "full-10k" if res_dir else None)
+    if results is None or not (results / "model.joblib").is_file():
+        raise typer.BadParameter(f"no model.joblib in {results}")
+    terminal = VIDEO_BUILD / "terminal"
+    if not any(terminal.glob("*vld-diagnose.txt")):
+        raise typer.BadParameter("no captured run: scripts/fresh_clone_check.ps1 first")
+    metrics = json.loads((results / "metrics.json").read_text(encoding="utf-8"))
+    timeline = json.loads((VIDEO_DIR / "timeline.json").read_text(encoding="utf-8"))
+    numbers = case.video_numbers(results / "model.joblib", metrics, terminal, timeline)
+    case.write(numbers, VIDEO_BUILD / "video_numbers.json")
+    typer.echo(f"case        : {numbers['case_reason']}")
+    for key, value in numbers["captions"].items():
+        typer.echo(f"  {key:<20}: {value}")
+
+
 @video_app.command("captions")
 def video_captions_cmd(
     media: Path = typer.Option(Path("docs/media"), help="Folder with numbers.json"),

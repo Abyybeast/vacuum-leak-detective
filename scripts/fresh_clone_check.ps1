@@ -34,8 +34,11 @@ foreach ($s in $steps) {
     Write-Host "[$i/$($steps.Count)] $($s.cmd)"
     $t0 = Get-Date
     # cmd /c keeps native stderr out of PowerShell's error stream; output goes to the log.
-    cmd /c "$($s.cmd) 2>&1" | Tee-Object -FilePath $log
+    $out = cmd /c "$($s.cmd) 2>&1"
     $code = $LASTEXITCODE
+    $out | ForEach-Object { Write-Host $_ }
+    # UTF-8 without BOM (Tee-Object in Windows PowerShell 5.1 would write UTF-16).
+    [System.IO.File]::WriteAllLines($log, [string[]]$out, (New-Object System.Text.UTF8Encoding $false))
     $sec = [math]::Round(((Get-Date) - $t0).TotalSeconds, 1)
     if ($code -ne 0) { Write-Host "FAILED ($code) after $sec s: $($s.cmd)"; exit $code }
     Write-Host "ok ($sec s)"
