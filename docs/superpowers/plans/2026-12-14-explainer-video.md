@@ -20,7 +20,7 @@
 - Large outputs only under `$VLD_RESULTS_DIR/video/`; never in git. `video/remotion/node_modules/` and `video/build/` are gitignored.
 - No change to `ChamberGeometry`, `cad/` or the physics. Props live only in `video/blender/`.
 - Audio CC0 or CC-BY only; each download needs the author's yes (filename, source, licence); every file in `video/CREDITS.md`.
-- The GitHub URL on the closing card comes from `video/timeline.json` field `github_url` (placeholder `github.com/<username>/vacuum-leak-detective` until the author publishes).
+- The closing card shows the author name only; no GitHub link (author decision, 2026-12-14).
 - Ask the author before any new dependency beyond Remotion/React/TypeScript and Playwright, and before any commit.
 
 ## Review Focus
@@ -56,7 +56,7 @@
 
 **Interfaces:**
 - Produces:
-  - `video/timeline.json`: `{"fps": 30, "width": 1920, "height": 1080, "github_url": "...", "sections": [{"id": "hook"|"causes"|"how"|"use"|"case"|"close", "scenes": [{"id": str, "frames": int, "source": "blender"|"chart"|"remotion"|"capture"|"existing"}]}]}`. Totals: hook 450, causes 1800 (five 330-frame beats + 150 intro), how 1200, use 1500, case 1350, close 600 frames → 6900 frames = 3:50.
+  - `video/timeline.json`: `{"fps": 30, "width": 1920, "height": 1080, "sections": [{"id": "hook"|"causes"|"how"|"use"|"case"|"close", "scenes": [{"id": str, "frames": int, "source": "blender"|"chart"|"remotion"|"capture"|"existing"}]}]}`. Totals: hook 450, causes 1800 (five 330-frame beats + 150 intro), how 1200, use 1500, case 1350, close 600 frames → 6900 frames = 3:50.
   - `video/script.json`: `[{"scene": str, "start": int, "end": int, "text": str, "style": "title"|"caption"|"lower_third"|"callout"|"note"}]`, frames relative to the scene; numbers only as `{key}`.
   - `load_numbers(media: Path, video_build: Path) -> dict[str, str]` (merges `numbers.json["readme"]` and `video_numbers.json["captions"]`; duplicate keys are an error).
   - `resolve(script: list[dict], numbers: dict[str, str]) -> list[dict]` raising `KeyError` naming the key.

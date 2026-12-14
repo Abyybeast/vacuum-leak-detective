@@ -320,8 +320,7 @@ def video_numbers_cmd(
     if not any(terminal.glob("*vld-diagnose.txt")):
         raise typer.BadParameter("no captured run: scripts/fresh_clone_check.ps1 first")
     metrics = json.loads((results / "metrics.json").read_text(encoding="utf-8"))
-    timeline = json.loads((VIDEO_DIR / "timeline.json").read_text(encoding="utf-8"))
-    numbers = case.video_numbers(results / "model.joblib", metrics, terminal, timeline)
+    numbers = case.video_numbers(results / "model.joblib", metrics, terminal)
     case.write(numbers, VIDEO_BUILD / "video_numbers.json")
     typer.echo(f"case        : {numbers['case_reason']}")
     for key, value in numbers["captions"].items():

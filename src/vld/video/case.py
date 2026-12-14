@@ -94,7 +94,7 @@ def _ror_slope(params: dict) -> float:
     return float((p[-1] - p[0]) / generate.ROR_DURATION)
 
 
-def video_numbers(model_path: Path, metrics: dict, terminal: Path, timeline: dict) -> dict:
+def video_numbers(model_path: Path, metrics: dict, terminal: Path) -> dict:
     """Everything the video quotes beyond numbers.json, with display strings in 'captions'."""
     q, diag, reason = choose_leak(model_path)
     normal, leak = default_params(), default_params(q)
@@ -114,7 +114,6 @@ def video_numbers(model_path: Path, metrics: dict, terminal: Path, timeline: dic
         "case_ml_p": f"{diag['ml_p']:.2f}",
         "case_rules_label": diag["rules_label"].replace("_", " "),
         "ml_real_leak_recall": f"{100 * metrics['ml']['recall']['real_leak']:.1f} %",
-        "github_url": timeline["github_url"],
     }
     return {
         "captions": captions,
@@ -122,8 +121,7 @@ def video_numbers(model_path: Path, metrics: dict, terminal: Path, timeline: dic
                    **diag, "small_run_n": n_small},
         "case_reason": reason,
         "sources": {"case": "vld.video.case (ML model results/full-10k/model.joblib)",
-                    "small_run": str(terminal), "recall": "results/full-10k/metrics.json",
-                    "github_url": "video/timeline.json"},
+                    "small_run": str(terminal), "recall": "results/full-10k/metrics.json"},
     }
 
 

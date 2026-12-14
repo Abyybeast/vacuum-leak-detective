@@ -2,7 +2,6 @@
  "fps": 30,
  "width": 1920,
  "height": 1080,
- "github_url": "github.com/<username>/vacuum-leak-detective",
  "sections": [
   {"id": "hook", "scenes": [
    {"id": "hook_gauge", "frames": 450, "source": "blender"}
