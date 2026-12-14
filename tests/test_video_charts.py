@@ -20,7 +20,7 @@ def _orange_pixels(path: Path) -> int:
 def test_sequence_length_matches_request(tmp_path) -> None:
     n = render_sequence("chart_real_leak", tmp_path, frames=12, size=SMALL)
     assert n == 12
-    assert sorted(p.name for p in tmp_path.glob("frame_*.png"))[-1] == "frame_0012.png"
+    assert max(p.name for p in tmp_path.glob("frame_*.png")) == "frame_0012.png"
 
 
 def test_first_frame_shows_less_curve_than_last(tmp_path) -> None:

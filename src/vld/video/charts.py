@@ -11,12 +11,12 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
 
-from vld import plotting  # noqa: E402
-from vld.generate import ROR_DT, run_scenario  # noqa: E402
-from vld.video.case import CASE_LEAK, default_params  # noqa: E402
+from vld import plotting
+from vld.generate import ROR_DT, run_scenario
+from vld.video.case import CASE_LEAK, default_params
 
 REVEAL = 0.7  # fraction of the scene over which the curves are drawn
 NORMAL, FAULT, AFTER = plotting.COLORS[0], plotting.COLORS[1], plotting.COLORS[4]
