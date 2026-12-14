@@ -1,0 +1,241 @@
+{
+ "folder": "$VLD_RESULTS_DIR/video/audio",
+ "files": [
+  {
+   "title": "Calm Ambient Music for Meditation",
+   "author": "Matio888",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source_url": "https://freesound.org/people/Matio888/sounds/795810",
+   "id": "music",
+   "file": "music.mp3"
+  },
+  {
+   "title": "Beep Short",
+   "author": "florianreichelt",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source_url": "https://freesound.org/people/florianreichelt/sounds/459992",
+   "id": "beep",
+   "file": "beep.mp3"
+  },
+  {
+   "title": "FOL-gas-leak-01.wav",
+   "author": "henrikcederblad",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source_url": "https://freesound.org/people/henrikcederblad/sounds/615668",
+   "id": "hiss",
+   "file": "hiss.mp3"
+  },
+  {
+   "title": "Click Tick.wav",
+   "author": "malle99",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source_url": "https://freesound.org/people/malle99/sounds/384187",
+   "id": "tick",
+   "file": "tick.mp3"
+  },
+  {
+   "title": "Rusty Valve Turn (Close).wav",
+   "author": "scriotxstudios",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source_url": "https://freesound.org/people/scriotxstudios/sounds/349112",
+   "id": "valve",
+   "file": "valve.mp3"
+  },
+  {
+   "title": "digital_whoosh_soft.wav",
+   "author": "ludvique",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source_url": "https://freesound.org/people/ludvique/sounds/71852",
+   "id": "whoosh",
+   "file": "whoosh.mp3"
+  }
+ ],
+ "cues": [
+  {
+   "id": "music",
+   "use": "music",
+   "volume": 0.35
+  },
+  {
+   "id": "tick",
+   "use": "sfx",
+   "scene": "hook_gauge",
+   "at": 40,
+   "volume": 0.5
+  },
+  {
+   "id": "tick",
+   "use": "sfx",
+   "scene": "hook_gauge",
+   "at": 74,
+   "volume": 0.5
+  },
+  {
+   "id": "tick",
+   "use": "sfx",
+   "scene": "hook_gauge",
+   "at": 100,
+   "volume": 0.5
+  },
+  {
+   "id": "tick",
+   "use": "sfx",
+   "scene": "hook_gauge",
+   "at": 126,
+   "volume": 0.5
+  },
+  {
+   "id": "tick",
+   "use": "sfx",
+   "scene": "hook_gauge",
+   "at": 152,
+   "volume": 0.5
+  },
+  {
+   "id": "tick",
+   "use": "sfx",
+   "scene": "hook_gauge",
+   "at": 186,
+   "volume": 0.5
+  },
+  {
+   "id": "whoosh",
+   "use": "sfx",
+   "scene": "causes_intro",
+   "at": 0,
+   "volume": 0.4
+  },
+  {
+   "id": "whoosh",
+   "use": "sfx",
+   "scene": "how_equation",
+   "at": 0,
+   "volume": 0.4
+  },
+  {
+   "id": "whoosh",
+   "use": "sfx",
+   "scene": "use_demo",
+   "at": 0,
+   "volume": 0.4
+  },
+  {
+   "id": "whoosh",
+   "use": "sfx",
+   "scene": "case_intro",
+   "at": 0,
+   "volume": 0.4
+  },
+  {
+   "id": "whoosh",
+   "use": "sfx",
+   "scene": "close_renders",
+   "at": 0,
+   "volume": 0.4
+  },
+  {
+   "id": "hiss",
+   "use": "sfx",
+   "scene": "cause_real_leak",
+   "at": 10,
+   "volume": 0.35
+  },
+  {
+   "id": "valve",
+   "use": "sfx",
+   "scene": "chart_ror_shapes",
+   "at": 12,
+   "volume": 0.6
+  },
+  {
+   "id": "valve",
+   "use": "sfx",
+   "scene": "chart_case_ror",
+   "at": 12,
+   "volume": 0.6
+  },
+  {
+   "id": "beep",
+   "use": "sfx",
+   "scene": "case_leak_check",
+   "at": 176,
+   "volume": 0.5
+  },
+  {
+   "id": "beep",
+   "use": "sfx",
+   "scene": "case_leak_check",
+   "at": 188,
+   "volume": 0.5
+  },
+  {
+   "id": "beep",
+   "use": "sfx",
+   "scene": "case_leak_check",
+   "at": 200,
+   "volume": 0.5
+  },
+  {
+   "id": "beep",
+   "use": "sfx",
+   "scene": "case_leak_check",
+   "at": 212,
+   "volume": 0.5
+  },
+  {
+   "id": "beep",
+   "use": "sfx",
+   "scene": "case_leak_check",
+   "at": 224,
+   "volume": 0.5
+  },
+  {
+   "id": "beep",
+   "use": "sfx",
+   "scene": "case_leak_check",
+   "at": 236,
+   "volume": 0.5
+  },
+  {
+   "id": "beep",
+   "use": "sfx",
+   "scene": "case_leak_check",
+   "at": 248,
+   "volume": 0.5
+  },
+  {
+   "id": "beep",
+   "use": "sfx",
+   "scene": "case_leak_check",
+   "at": 260,
+   "volume": 0.5
+  },
+  {
+   "id": "beep",
+   "use": "sfx",
+   "scene": "case_leak_check",
+   "at": 272,
+   "volume": 0.5
+  },
+  {
+   "id": "beep",
+   "use": "sfx",
+   "scene": "case_leak_check",
+   "at": 284,
+   "volume": 0.5
+  },
+  {
+   "id": "beep",
+   "use": "sfx",
+   "scene": "case_leak_check",
+   "at": 296,
+   "volume": 0.5
+  }
+ ]
+}
