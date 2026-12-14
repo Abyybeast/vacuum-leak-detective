@@ -56,6 +56,8 @@ def parse_args():
     ap.add_argument("--samples", type=int, default=None, help="override the mode's samples")
     ap.add_argument("--percent", type=int, default=100, help="resolution percentage (tests)")
     ap.add_argument("--resolution", default=None, help="override the mode's size, e.g. 2560x1440")
+    ap.add_argument("--resume", action="store_true",
+                    help="skip frames whose PNG already exists (continue an interrupted run)")
     ap.add_argument("--length", type=int, default=None, help="animation length in frames")
     ap.add_argument("--save-blend", default=None, help="also save the scene as a .blend file")
     return ap.parse_args(argv)
@@ -411,6 +413,8 @@ def main():
         scene.frame_set(frame)
         name = f"hero_{args.camera}.png" if args.mode == "hero" else f"frame_{frame:04d}.png"
         path = out / name
+        if args.resume and path.is_file():
+            continue
         tmp = out / f".{name}.part.png"  # never leave a half-written frame for Syncthing
         scene.render.filepath = str(tmp)
         t0 = time.perf_counter()

@@ -95,3 +95,11 @@ def test_length_changes_the_frame_range() -> None:
     assert render.frame_count("turntable", None) == 120
     assert render.frame_count("turntable", 240) == 240
     assert render.frame_count("hero", 240) == 1
+
+
+def test_missing_frames_skips_finished_ones(tmp_path) -> None:
+    for n in (1, 2, 5):
+        (tmp_path / f"frame_{n:04d}.png").write_bytes(b"png")
+    (tmp_path / ".frame_0003.png.part.png").write_bytes(b"half")  # interrupted, not finished
+    assert render.missing_frames(tmp_path, 1, 6) == [3, 4, 6]
+    assert render.missing_frames(tmp_path / "new", 1, 3) == [1, 2, 3]

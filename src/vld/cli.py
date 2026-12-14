@@ -211,6 +211,7 @@ def render_cmd(
     percent: int = typer.Option(100, help="resolution percentage (quick tests)"),
     resolution: str = typer.Option(None, help="override the mode's size, e.g. 2560x1440"),
     length: int = typer.Option(None, help="animation length in frames (default 120)"),
+    resume: bool = typer.Option(False, help="skip frames that already exist in the output"),
     parts: Path = typer.Option(None, help="folder of part STL files (default: cad/out/parts)"),
     out: Path = typer.Option(None, help="output folder (default: $VLD_RESULTS_DIR/renders/"
                              "<mode>)"),
@@ -225,13 +226,16 @@ def render_cmd(
         out = out or render.default_out(mode)
         res = render.run(
             mode, out, frames=frames, device=device, samples=samples, percent=percent,
-            camera=camera, parts=parts, resolution=resolution, length=length,
+            camera=camera, parts=parts, resolution=resolution, length=length, resume=resume,
             on_frame=lambda f: typer.echo(f"frame {f.number:4d}: {f.seconds:7.2f} s  {f.path}"),
         )
     except render.RenderError as err:
         typer.echo(f"error: {err}", err=True)
         raise typer.Exit(1) from err
     n = len(res.frames)
+    if n == 0:
+        typer.echo("nothing to render: every frame in the range already exists (--resume)")
+        return
     typer.echo(f"device     : {res.device}")
     typer.echo(f"frames     : {n} at {res.resolution} ({percent} %), {res.samples} samples")
     typer.echo(f"sec/frame  : {res.sec_per_frame:.2f} s"

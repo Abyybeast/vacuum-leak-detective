@@ -89,6 +89,13 @@ def parse_frames(spec: str | None, n: int) -> tuple[int, int]:
     return first, last
 
 
+def missing_frames(out: str | Path, first: int, last: int) -> list[int]:
+    """Frame numbers in first..last without a finished frame_NNNN.png in `out` (a frame
+    that was interrupted only has a hidden .part file, so it counts as missing)."""
+    out = Path(out)
+    return [n for n in range(first, last + 1) if not (out / f"frame_{n:04d}.png").is_file()]
+
+
 def default_out(mode: str) -> Path:
     results = os.environ.get("VLD_RESULTS_DIR")
     if not results:
@@ -99,7 +106,7 @@ def default_out(mode: str) -> Path:
 def run(mode: str, out: str | Path, frames: str | None = None, device: str | None = None,
         samples: int | None = None, percent: int = 100, camera: str = "hero",
         parts: str | Path | None = None, resolution: str | None = None,
-        length: int | None = None, timeout: float | None = None,
+        length: int | None = None, resume: bool = False, timeout: float | None = None,
         on_frame: Callable[[Frame], None] | None = None) -> RenderResult:
     """Render `frames` of `mode` into `out`, calling on_frame after each finished frame."""
     if mode not in FRAME_COUNT:
@@ -117,6 +124,8 @@ def run(mode: str, out: str | Path, frames: str | None = None, device: str | Non
            "--percent", str(percent)]
     if samples:
         cmd += ["--samples", str(samples)]
+    if resume:
+        cmd += ["--resume"]
     if resolution:
         cmd += ["--resolution", resolution]
     if length and mode != "hero":
