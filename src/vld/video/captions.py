@@ -29,10 +29,10 @@ def resolve(script: list[dict], numbers: dict[str, str]) -> list[dict]:
     """Replace every {key} in the script; a missing key raises KeyError naming it."""
     out = []
     for item in script:
-        def fill(m: re.Match) -> str:
+        def fill(m: re.Match, scene: str = item["scene"]) -> str:
             key = m.group(1)
             if key not in numbers:
-                raise KeyError(f"no value for placeholder {{{key}}} (scene {item['scene']})")
+                raise KeyError(f"no value for placeholder {{{key}}} (scene {scene})")
             return numbers[key]
 
         out.append({**item, "text": PLACEHOLDER.sub(fill, item["text"])})
