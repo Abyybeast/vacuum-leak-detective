@@ -1,0 +1,55 @@
+{
+ "sources": {
+  "diagnosis": "results/full-10k/metrics.json",
+  "machines": "handoff/machines.md",
+  "headline": "vld.portfolio.headline_case (simulated here)"
+ },
+ "diagnosis": {
+  "n_scenarios": 10000,
+  "n_test": 2000,
+  "rules_accuracy": 0.6415,
+  "ml_accuracy": 0.877,
+  "rules_macro_f1": 0.6194,
+  "ml_macro_f1": 0.8768,
+  "ml_weakest_class": "real_leak",
+  "ml_weakest_recall": 0.7898
+ },
+ "machines": {
+  "generate_10k_s": 8.7,
+  "split": {
+   "frames": "1-24",
+   "laptop_s": 1428.0,
+   "mac_s": 979.0,
+   "both_s": 604.0,
+   "split": "10/14",
+   "speedup": 1.62
+  }
+ },
+ "headline": {
+  "q_leak_pa_m3_s": 2e-05,
+  "volume_m3": 0.050748253462059106,
+  "t_iso_s": 1800.0,
+  "p_end_normal_pa": 3.2030306962054675e-05,
+  "p_end_leak_pa": 0.00017060974035150474,
+  "ror_slope_normal_pa_s": 8.396269366114939e-05,
+  "ror_slope_leak_pa_s": 0.0004780649503453278
+ },
+ "readme": {
+  "n_scenarios": "10,000",
+  "n_test": "2,000",
+  "rules_accuracy": "64.1 %",
+  "ml_accuracy": "87.7 %",
+  "rules_macro_f1": "0.619",
+  "ml_macro_f1": "0.877",
+  "ml_weakest": "real_leak (79.0 %",
+  "leak_rate": "2e-5 Pa·m³/s",
+  "p_end_normal": "2.4e-7 Torr",
+  "p_end_leak": "1.3e-6 Torr",
+  "ror_ratio": "5.7x",
+  "generate_10k": "8.7 s",
+  "render_laptop": "1428 s",
+  "render_mac": "979 s",
+  "render_both": "604 s",
+  "render_speedup": "1.62x"
+ }
+}

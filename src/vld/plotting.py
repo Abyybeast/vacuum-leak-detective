@@ -77,6 +77,45 @@ def plot_pumpdown(result, unit: str = "Torr", title: str = "Pump-down, 50 L cham
     return fig
 
 
+def plot_headline(case: dict, unit: str = "Torr"):
+    """Normal vs leaking chamber: pump-down (log P vs min) and rate-of-rise (P vs s).
+
+    `case` comes from portfolio.headline_case. In the RoR test a real leak adds a constant
+    slope Q_leak / V on top of the outgassing rise (gas balance with S_eff = 0).
+    """
+    plt.rcParams["font.family"] = "sans-serif"
+    plt.rcParams["font.sans-serif"] = FONT
+    fig, (ax_pd, ax_ror) = plt.subplots(1, 2, figsize=(11.0, 4.2), dpi=150,
+                                        facecolor=FIGURE_BG)
+    matlab_axes(ax_pd)
+    matlab_axes(ax_ror)
+    leak_label = f"Real leak {case['q_leak']:.0e} Pa·m³/s".replace("e-0", "e-")
+    for key, label, color in (("normal", "Normal chamber", COLORS[0]),
+                              ("leak", leak_label, COLORS[1])):
+        pd, ror = case[key]["pumpdown"], case[key]["ror"]
+        ax_pd.semilogy(pd.t[1:] / 60.0, to_unit(pd.p[1:], unit), color=color, linewidth=1.5,
+                       label=label)
+        slope = to_unit(case[key]["ror_slope"], unit)
+        ax_ror.plot(ror.t, to_unit(ror.p, unit), color=color, linewidth=1.5,
+                    label=f"{label}: {slope:.1e} {unit}/s")
+    ax_pd.set_xlim(0, case["t_iso"] / 60.0)
+    ax_pd.set_xlabel("Time since pump start (min)", fontsize=10)
+    ax_pd.set_ylabel(f"Pressure ({unit})", fontsize=10)
+    ax_pd.set_title("1. Pump-down: the leak raises the base pressure", fontsize=11,
+                    fontweight="bold")
+    ax_ror.set_xlim(0, case["leak"]["ror"].t[-1])
+    ax_ror.set_ylim(bottom=0)
+    ax_ror.set_xlabel("Time after the gate valve closed (s)", fontsize=10)
+    ax_ror.set_ylabel(f"Pressure ({unit})", fontsize=10)
+    ax_ror.set_title("2. Rate-of-rise test: a leak rises in a straight line", fontsize=11,
+                     fontweight="bold")
+    for ax in (ax_pd, ax_ror):
+        ax.legend(loc="upper right" if ax is ax_pd else "upper left", fontsize=8, frameon=True,
+                  edgecolor="#262626", fancybox=False)
+    fig.tight_layout()
+    return fig
+
+
 def plot_examples(df, manifest: dict, per_class: int = 3, unit: str = "Torr"):
     """Grid: one row per fault class; pump-down (log P vs log t) and normalized RoR curves."""
     classes = manifest["classes"]

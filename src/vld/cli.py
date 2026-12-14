@@ -146,6 +146,44 @@ def export_demo_cmd(
     typer.echo(f"rule limits : {Path(demo) / 'rules_limits.js'} (from {results})")
 
 
+@app.command("portfolio")
+def portfolio_cmd(
+    results: Path = typer.Option(None, help="Diagnosis results folder (default: "
+                                 "$VLD_RESULTS_DIR/full-10k)"),
+    media: Path = typer.Option(Path("docs/media"), help="Where the README assets go"),
+    unit: str = typer.Option("Torr", help="Pressure unit of the headline figure"),
+) -> None:
+    """README assets: headline figure, curated media and numbers.json (from results files)."""
+    import json
+
+    import matplotlib
+
+    matplotlib.use("Agg")
+    from vld import plotting, portfolio, render
+
+    res_dir = resolve_dir("VLD_RESULTS_DIR")
+    if res_dir is None:
+        raise typer.BadParameter("VLD_RESULTS_DIR is not set (see .env)")
+    results = results or res_dir / "full-10k"
+    handoff = render.handoff_dir()
+    md = handoff / "machines.md" if handoff else None
+    if md is None or not md.is_file():
+        raise typer.BadParameter(f"machines.md not found ({md})")
+
+    media.mkdir(parents=True, exist_ok=True)
+    case = portfolio.headline_case()
+    plotting.plot_headline(case, unit=unit).savefig(media / "headline.png")
+    typer.echo(f"figure      : {media / 'headline.png'}")
+    for path in portfolio.copy_media(res_dir, Path("cad/out"), media):
+        typer.echo(f"copied      : {path}")
+    metrics = json.loads((results / "metrics.json").read_text(encoding="utf-8"))
+    numbers = portfolio.collect(metrics, md.read_text(encoding="utf-8"), case)
+    portfolio.write_numbers(numbers, media / "numbers.json")
+    typer.echo(f"numbers     : {media / 'numbers.json'}")
+    for key, value in numbers["readme"].items():
+        typer.echo(f"  {key:<16}: {value}")
+
+
 @app.command("cad")
 def cad_cmd(
     geometry: Path = typer.Option(
