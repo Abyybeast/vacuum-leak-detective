@@ -15,10 +15,10 @@ The script exits non-zero on any page or console error. Run it against a local s
 
 ```powershell
 uv run python -m http.server 8741 --directory demo
-cd video/remotion; node capture/demo.mjs http://localhost:8741/index.html $env:VLD_RESULTS_DIR/video/capture/demo 750
+cd video/remotion; node capture/demo.mjs http://localhost:8741/index.html $env:VLD_RESULTS_DIR/video/capture/use_demo 750
 ```
 
-Output: `$VLD_RESULTS_DIR/video/capture/demo/frame_NNNN.png` (synced folder, not in git).
+Output: `$VLD_RESULTS_DIR/video/capture/use_demo/frame_NNNN.png` (synced folder, not in git).
 
 ## Terminal (`use_terminal`)
 

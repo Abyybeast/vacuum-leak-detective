@@ -1,7 +1,7 @@
 {
-  "name": "remotion",
+  "name": "vld-explainer-video",
   "version": "1.0.0",
-  "description": "My Remotion video",
+  "description": "Vacuum Leak Detective explainer video (Remotion)",
   "repository": {},
   "license": "UNLICENSED",
   "engines": {
@@ -11,6 +11,7 @@
   "dependencies": {
     "@remotion/cli": "4.0.549",
     "@remotion/google-fonts": "4.0.549",
+    "@remotion/media": "4.0.549",
     "@remotion/transitions": "4.0.549",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -26,10 +27,14 @@
     "typescript": "5.9.3"
   },
   "scripts": {
-    "dev": "remotion studio",
-    "build": "remotion bundle",
-    "upgrade": "remotion upgrade",
-    "lint": "eslint src && tsc"
+    "prep": "node scripts/prep.mjs",
+    "dev": "node scripts/prep.mjs && remotion studio",
+    "test": "node --test src/load.test.ts",
+    "lint": "eslint src && tsc",
+    "still": "node scripts/prep.mjs && node scripts/render.mjs still",
+    "render": "node scripts/render.mjs explainer",
+    "loop": "node scripts/render.mjs loop",
+    "upgrade": "remotion upgrade"
   },
   "allowScripts": {
     "esbuild": false

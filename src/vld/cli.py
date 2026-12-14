@@ -451,5 +451,35 @@ def video_captions_cmd(
     typer.echo(f"subtitles   : {VIDEO_BUILD / 'explainer.srt'}")
 
 
+@video_app.command("check")
+def video_check_cmd(
+    allow_incomplete: bool = typer.Option(False, help="Write the manifest and exit 0 anyway"),
+) -> None:
+    """Check every frame-sequence scene against timeline.json; write video/build/manifest.json."""
+    import json
+
+    from vld.video import assets
+
+    results = resolve_dir("VLD_RESULTS_DIR")
+    if results is None:
+        raise typer.BadParameter("VLD_RESULTS_DIR is not set (see .env)")
+    timeline = json.loads((VIDEO_DIR / "timeline.json").read_text(encoding="utf-8"))
+    report = assets.check(assets.frame_scenes(timeline), results / "video")
+    assets.write_manifest(report, VIDEO_BUILD / "manifest.json")
+    for scene, r in report.items():
+        flags = []
+        if r["missing"]:
+            flags.append(f"{len(r['missing'])} missing")
+        if r["empty"]:
+            flags.append(f"{len(r['empty'])} empty")
+        if r["conflicts"]:
+            flags.append(f"{len(r['conflicts'])} sync conflicts")
+        typer.echo(f"{scene:22s} {r['found']:4d}/{r['frames']:<4d} {'ok' if r['ok'] else ', '.join(flags)}")
+    bad = [s for s, r in report.items() if not r["ok"]]
+    typer.echo(f"manifest    : {VIDEO_BUILD / 'manifest.json'}")
+    if bad and not allow_incomplete:
+        raise typer.Exit(1)
+
+
 if __name__ == "__main__":
     app()
