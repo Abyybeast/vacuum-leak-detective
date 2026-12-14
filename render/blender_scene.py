@@ -278,6 +278,7 @@ def turntable(objs, n):
     bpy.context.collection.objects.link(pivot)
     lo, _ = bbox(objs.values())
     pivot.location = (0.0, 0.0, lo.z)  # chamber axis is the CAD z axis through (0, 0)
+    bpy.context.view_layer.update()  # matrix_world must hold the new location before parenting
     for o in objs.values():
         o.parent = pivot
         o.matrix_parent_inverse = pivot.matrix_world.inverted()
