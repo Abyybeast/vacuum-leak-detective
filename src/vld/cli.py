@@ -355,6 +355,80 @@ def video_charts_cmd(
         typer.echo(f"{scene:<22}: {n} frames -> {out}")
 
 
+CAUSE_OF_SCENE = {"cause_real_leak": "real_leak", "cause_outgassing": "high_outgassing",
+                  "cause_virtual_leak": "virtual_leak", "cause_degraded_pump": "degraded_pump",
+                  "cause_restriction": "restriction"}
+
+
+def gas_scale(scene: str) -> float:
+    """log10(end pressure with the scene's fault / normal end pressure), from the same
+    noise-free runs as the charts; sets how much of the fault's gas a Blender scene shows."""
+    import math
+
+    from vld.video import charts
+
+    label = CAUSE_OF_SCENE.get(scene)
+    if label is None:
+        return 0.0
+    normal = charts._curves(charts.default_params())["pd_p"][-1]
+    fault = charts._curves(charts._fault(label))["pd_p"][-1]
+    return max(math.log10(fault / normal), 0.0)
+
+
+@video_app.command("blender")
+def video_blender_cmd(
+    scene: str = typer.Option(..., help="Blender scene id from video/timeline.json"),
+    frames: str = typer.Option(None, help="frame range A-B (default: the whole scene)"),
+    device: str = typer.Option(None, help="OPTIX, CUDA, METAL or CPU"),
+    samples: int = typer.Option(None, help="override the sample count (default 64)"),
+    percent: int = typer.Option(100, help="resolution percentage (quick tests)"),
+    resume: bool = typer.Option(False, help="skip frames that already exist"),
+    out: Path = typer.Option(None, help="default: $VLD_RESULTS_DIR/video/blender/<scene>"),
+    log_benchmark: bool = typer.Option(False, help="append a row to handoff/machines.md"),
+) -> None:
+    """Render one Blender scene of the explainer video (video/blender/scenes.py)."""
+    import datetime
+
+    from vld import render
+
+    scenes = _timeline_scenes("blender")
+    if scene not in scenes:
+        raise typer.BadParameter(f"unknown scene {scene!r}; use one of {sorted(scenes)}")
+    res_dir = resolve_dir("VLD_RESULTS_DIR")
+    if out is None and res_dir is None:
+        raise typer.BadParameter("pass --out or set VLD_RESULTS_DIR")
+    out = out or res_dir / "video" / "blender" / scene
+    scale = gas_scale(scene)
+    try:
+        res = render.run_script(
+            VIDEO_DIR / "blender" / "scenes.py", scene, out, frames=frames, device=device,
+            samples=samples, percent=percent, resume=resume,
+            extra=["--gas-scale", f"{scale:.3f}"],
+            on_frame=lambda f: typer.echo(f"frame {f.number:4d}: {f.seconds:7.2f} s  {f.path}"))
+    except render.RenderError as err:
+        typer.echo(f"error: {err}", err=True)
+        raise typer.Exit(1) from err
+    n = len(res.frames)
+    if n == 0:
+        typer.echo("nothing to render: every frame in the range already exists (--resume)")
+        return
+    typer.echo(f"device     : {res.device}")
+    typer.echo(f"frames     : {n} at {res.resolution} ({percent} %), {res.samples} samples")
+    typer.echo(f"sec/frame  : {res.sec_per_frame:.2f} s")
+    typer.echo(f"total      : {res.wall_seconds:.1f} s wall-clock")
+    if log_benchmark:
+        md = render.handoff_dir() / "machines.md"
+        first, last = res.frames[0].number, res.frames[-1].number
+        render.append_benchmark(md, [
+            datetime.date.today().isoformat(), "video", scene,
+            os.getenv("VLD_MACHINE", platform.node()), res.device.split(" (")[0],
+            res.resolution + ("" if percent == 100 else f" @{percent}%"),
+            str(res.samples), f"{first}-{last}", f"{res.sec_per_frame:.2f}",
+            f"{res.wall_seconds:.0f} s",
+            f"first frame {res.frames[0].seconds:.1f} s; gas scale {scale:.2f}"])
+        typer.echo(f"benchmark  : row appended to {md}")
+
+
 @video_app.command("captions")
 def video_captions_cmd(
     media: Path = typer.Option(Path("docs/media"), help="Folder with numbers.json"),

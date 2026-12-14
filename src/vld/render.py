@@ -130,7 +130,45 @@ def run(mode: str, out: str | Path, frames: str | None = None, device: str | Non
         cmd += ["--resolution", resolution]
     if length and mode != "hero":
         cmd += ["--length", str(length)]
-    res = RenderResult(mode=mode)
+    return _execute(cmd, out, first, last, mode, timeout, on_frame)
+
+
+def run_script(script: str | Path, scene: str, out: str | Path, frames: str | None = None,
+               device: str | None = None, samples: int | None = None, percent: int = 100,
+               resume: bool = False, parts: str | Path | None = None,
+               extra: list[str] | None = None, timeout: float | None = None,
+               on_frame: Callable[[Frame], None] | None = None) -> RenderResult:
+    """Render `frames` of one scene of another Blender script (the explainer video scenes in
+    video/blender/scenes.py) with the same frame protocol as `run`. The script itself knows
+    the scene's length and rejects a range outside it."""
+    script = Path(script)
+    if not script.is_file():
+        raise RenderError(f"no Blender script {script}")
+    parts = Path(parts) if parts else default_parts()
+    if not (parts / "body.stl").is_file():
+        raise RenderError(f"no part STL files in {parts}: run `vld cad` first")
+    device = (device or os.environ.get("VLD_CYCLES_DEVICE") or "CPU").upper()
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    cmd = [str(blender()), "-b", "--factory-startup", "-P", str(script), "--",
+           "--scene", scene, "--parts", str(parts), "--out", str(out),
+           "--cycles-device", device, "--percent", str(percent)]
+    first = last = 0
+    if frames:
+        first, last = parse_frames(frames, 10**6)
+        cmd += ["--frames", f"{first}-{last}"]
+    if samples:
+        cmd += ["--samples", str(samples)]
+    if resume:
+        cmd += ["--resume"]
+    cmd += list(extra or [])
+    return _execute(cmd, out, first, last, scene, timeout, on_frame)
+
+
+def _execute(cmd: list[str], out: Path, first: int, last: int, name: str,
+             timeout: float | None, on_frame: Callable[[Frame], None] | None) -> RenderResult:
+    """Run Blender, collect the VLD_* protocol lines and keep the log next to the frames."""
+    res = RenderResult(mode=name)
     log = []
     t0 = time.perf_counter()
     with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
