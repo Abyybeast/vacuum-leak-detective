@@ -26,3 +26,9 @@ demo/vendor/
 
 # Generated CAD output (rebuild with `uv run vld cad`)
 cad/out/
+
+# Explainer video: generated text/logs and the Node project's installs and renders
+video/build/
+video/remotion/node_modules/
+video/remotion/out/
+video/remotion/public/

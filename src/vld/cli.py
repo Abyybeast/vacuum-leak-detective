@@ -296,5 +296,33 @@ def render_cmd(
         typer.echo(f"benchmark  : row appended to {md}")
 
 
+video_app = typer.Typer(help="Explainer video assets (see video/README.md)", no_args_is_help=True)
+app.add_typer(video_app, name="video")
+VIDEO_DIR = Path("video")
+VIDEO_BUILD = VIDEO_DIR / "build"
+
+
+@video_app.command("captions")
+def video_captions_cmd(
+    media: Path = typer.Option(Path("docs/media"), help="Folder with numbers.json"),
+) -> None:
+    """Resolve video/script.json into video/build/captions.json and explainer.srt."""
+    import json
+
+    from vld.video import captions
+
+    timeline = json.loads((VIDEO_DIR / "timeline.json").read_text(encoding="utf-8"))
+    script = json.loads((VIDEO_DIR / "script.json").read_text(encoding="utf-8"))
+    numbers = captions.load_numbers(media, VIDEO_BUILD)
+    resolved = captions.resolve(script, numbers)
+    VIDEO_BUILD.mkdir(parents=True, exist_ok=True)
+    (VIDEO_BUILD / "captions.json").write_text(
+        json.dumps(resolved, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    (VIDEO_BUILD / "explainer.srt").write_text(captions.to_srt(resolved, timeline),
+                                               encoding="utf-8")
+    typer.echo(f"captions    : {len(resolved)} -> {VIDEO_BUILD / 'captions.json'}")
+    typer.echo(f"subtitles   : {VIDEO_BUILD / 'explainer.srt'}")
+
+
 if __name__ == "__main__":
     app()

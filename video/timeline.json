@@ -1,0 +1,45 @@
+{
+ "fps": 30,
+ "width": 1920,
+ "height": 1080,
+ "github_url": "github.com/<username>/vacuum-leak-detective",
+ "sections": [
+  {"id": "hook", "scenes": [
+   {"id": "hook_gauge", "frames": 450, "source": "blender"}
+  ]},
+  {"id": "causes", "scenes": [
+   {"id": "causes_intro", "frames": 150, "source": "remotion"},
+   {"id": "cause_real_leak", "frames": 180, "source": "blender"},
+   {"id": "chart_real_leak", "frames": 150, "source": "chart"},
+   {"id": "cause_outgassing", "frames": 180, "source": "blender"},
+   {"id": "chart_outgassing", "frames": 150, "source": "chart"},
+   {"id": "cause_virtual_leak", "frames": 180, "source": "blender"},
+   {"id": "chart_virtual_leak", "frames": 150, "source": "chart"},
+   {"id": "cause_degraded_pump", "frames": 180, "source": "blender"},
+   {"id": "chart_degraded_pump", "frames": 150, "source": "chart"},
+   {"id": "cause_restriction", "frames": 180, "source": "blender"},
+   {"id": "chart_restriction", "frames": 150, "source": "chart"}
+  ]},
+  {"id": "how", "scenes": [
+   {"id": "how_equation", "frames": 420, "source": "remotion"},
+   {"id": "chart_ror_shapes", "frames": 450, "source": "chart"},
+   {"id": "how_dataset", "frames": 330, "source": "remotion"}
+  ]},
+  {"id": "use", "scenes": [
+   {"id": "use_demo", "frames": 750, "source": "capture"},
+   {"id": "use_terminal", "frames": 750, "source": "remotion"}
+  ]},
+  {"id": "case", "scenes": [
+   {"id": "case_intro", "frames": 150, "source": "remotion"},
+   {"id": "chart_case_ror", "frames": 360, "source": "chart"},
+   {"id": "case_diagnosis", "frames": 240, "source": "remotion"},
+   {"id": "case_leak_check", "frames": 300, "source": "blender"},
+   {"id": "case_fix", "frames": 180, "source": "blender"},
+   {"id": "chart_case_after", "frames": 120, "source": "chart"}
+  ]},
+  {"id": "close", "scenes": [
+   {"id": "close_renders", "frames": 300, "source": "existing"},
+   {"id": "close_summary", "frames": 300, "source": "remotion"}
+  ]}
+ ]
+}
