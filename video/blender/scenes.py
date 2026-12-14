@@ -24,9 +24,9 @@ from mathutils import Vector
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path[:0] = [str(HERE), str(ROOT / "render")]
-import blender_scene as base  # noqa: E402
-import props  # noqa: E402
-from props import MM, smooth, v  # noqa: E402
+import blender_scene as base
+import props
+from props import MM, smooth, v
 
 TIMELINE = json.loads((ROOT / "video" / "timeline.json").read_text(encoding="utf-8"))
 FRAMES = {s["id"]: s["frames"] for sec in TIMELINE["sections"] for s in sec["scenes"]
@@ -102,13 +102,13 @@ class Stage:
         return g
 
 
-CUT_VIEW = dict(target=(150, -20, 170), direction=(0.42, -0.84, 0.40), dist=1.55)
+CUT_VIEW = {"target": (150, -20, 170), "direction": (0.42, -0.84, 0.40), "dist": 1.55}
 
 
 def n_fault(gas_scale, base_n=70):
     """Molecules of the fault's own gas: more when the fault raises the end pressure more
     (gas_scale = log10 of the end-pressure ratio from the simulator, passed in by vld)."""
-    return int(round(base_n * (1 + 2 * max(gas_scale, 0.0))))
+    return round(base_n * (1 + 2 * max(gas_scale, 0.0)))
 
 
 # ---- scenes --------------------------------------------------------------------------------------
@@ -191,7 +191,7 @@ def cause_restriction(args, n):
     return st
 
 
-DETECT_VIEW = dict(target=(-60, -300, 230), direction=(0.15, -0.92, 0.45), dist=2.1)
+DETECT_VIEW = {"target": (-60, -300, 230), "direction": (0.15, -0.92, 0.45), "dist": 2.1}
 
 
 def case_leak_check(args, n):

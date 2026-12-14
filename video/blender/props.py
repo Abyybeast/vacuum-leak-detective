@@ -201,7 +201,7 @@ class Gas:
 
     def update(self, frame):
         co, sizes = [], []
-        shown = int(round(self.amount * self.n))
+        shown = round(self.amount * self.n)
         for i, m in enumerate(self.mols):
             p, s = self.position(m, frame)
             co.extend((p.x * MM, p.y * MM, p.z * MM))
